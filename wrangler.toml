@@ -33,5 +33,6 @@ DIGEST_FROM = "GC Sales <sales@gershon.ai>"
 APP_URL = "https://sales.gershon.ai"
 
 [triggers]
-# 06:00 UTC daily Streak sync; Monday 10:00 UTC sync + drafts + digest
-crons = ["0 6 * * *", "0 10 * * 1"]
+# 06:00 UTC daily Streak sync; Monday 7 AM New York (11:00 UTC in summer, 12:00 in winter) campaign report + drafts.
+# Use MON, not 1: Cloudflare counts 1 as Sunday.
+crons = ["0 6 * * *", "0 11 * * MON", "0 12 * * MON"]

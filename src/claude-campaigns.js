@@ -68,7 +68,10 @@ const fieldName = (def, name) => {
   return { key: f ? String(f.key) : null, names: Object.fromEntries(items.map((i) => [String(i.key), String(i.name).trim()])) };
 };
 
-// Streak boxes -> flat lead rows (only boxes whose Origin is a campaign code). Pure; cached by the Worker.
+// Some campaigns (CC11, CC12) have no Origin option in Streak: their boxes leave Origin empty and start the notes with the code.
+const codeFromNotes = (notes) => (/^\W*((?:CC|H)\d{2,})\b/i.exec(String(notes || '').replace(/<[^>]*>/g, ' ')) || [])[1] || '';
+
+// Streak boxes -> flat lead rows (only boxes whose Origin, or notes when Origin is empty, carry a campaign code). Pure; cached by the Worker.
 export function extractLeads(sources) {
   const out = [];
   for (const [pipe, { def, boxes }] of Object.entries(sources)) {
@@ -76,11 +79,11 @@ export function extractLeads(sources) {
     const om = originMap(def);
     const country = fieldName(def, 'country');
     for (const b of boxes) {
-      const origin = (om.key && om.names[String((b.fields || {})[om.key] || '')]) || '';
+      const origin = (om.key && om.names[String((b.fields || {})[om.key] || '')]) || (pipe === 'campaigns' && codeFromNotes(b.notes)) || '';
       if (!CODE_RE.test(origin)) continue;
       out.push({
         code: origin.toUpperCase(), pipe, key: b.boxKey || b.key, name: b.name || '(no name)', stage: String(b.stageKey || ''),
-        created: b.creationTimestamp || 0, last_in: b.lastEmailReceivedTimestamp || 0, last_out: b.lastEmailSentTimestamp || 0,
+        created: b.creationTimestamp || 0, last_in: b.lastEmailReceivedTimestamp || 0, last_out: b.lastEmailSentTimestamp || 0, stage_at: b.lastStageChangeTimestamp || 0,
         country: (country.key && country.names[String((b.fields || {})[country.key] || '')]) || '',
       });
     }
@@ -132,7 +135,7 @@ export function summarize(rows, { overrides = {}, meta = {}, now = Date.now(), g
     const md = { ...(DEFAULT_META[code] || {}), ...(meta[code] || {}) };
     const leads = [...m.values()].map((l) => {
       const c = classify(l, overrides[l.key]);
-      return { key: l.key, name: l.name, pipe: l.pipe, also: [...new Set(l.also || [])], stage: l.stage, stage_name: stageName(l), created: l.created, last_in: l.last_in, last_out: l.last_out, country: l.country, override: overrides[l.key] || null, ...c };
+      return { key: l.key, name: l.name, pipe: l.pipe, also: [...new Set(l.also || [])], stage: l.stage, stage_name: stageName(l), created: l.created, last_in: l.last_in, last_out: l.last_out, stage_at: l.stage_at || 0, country: l.country, override: overrides[l.key] || null, ...c };
     }).sort((a, b) => b.level - a.level || (b.toCheck - a.toCheck) || b.created - a.created);
     const n = (lv) => leads.filter((x) => x.level >= lv).length;
     const steps = [
