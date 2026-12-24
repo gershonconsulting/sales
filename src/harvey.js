@@ -203,7 +203,7 @@ async function overview(env) {
   };
   let server = {};
   try { server = JSON.parse((await meta(env, 'server')) || '{}'); } catch (e) { /* ignore */ }
-  return { campaign: 'GC Campaign H01 — Harvey', last_sync: +(await meta(env, 'last_ingest')) || null, linked: !!(env.HARVEY_INGEST_SHA256 || (await meta(env, 'ingest_sha256'))), server, stats, activity, leads, stages: CRM_STAGES };
+  return { campaign: 'Harvey (H01)', last_sync: +(await meta(env, 'last_ingest')) || null, linked: !!(env.HARVEY_INGEST_SHA256 || (await meta(env, 'ingest_sha256'))), server, stats, activity, leads, stages: CRM_STAGES };
 }
 
 async function lead(env, id) {

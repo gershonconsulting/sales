@@ -2,7 +2,7 @@
 import { buildFunnel } from './funnel.js';
 import { harveyMachine, harveyUser } from './harvey.js';
 import { buildOverview } from './campaigns.js';
-import { campaignsApi, refreshCampaigns } from './claude-campaigns.js';
+import { campaignsApi, refreshCampaigns, campaignNames, labelOverview, labelFunnel } from './claude-campaigns.js';
 import { withKeys, settingsView, saveStreakKey, removeStreakKey } from './settings.js';
 import { botdogView, saveBotdogKey, removeBotdogKey, syncBotdog } from './botdog.js';
 const MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
@@ -63,8 +63,8 @@ export default {
       }
       if (p === '/api/pipeline') return json(await pipeline(env));
       if (p === '/api/sync' && post) return json(await syncStreak(env));
-      if (p === '/api/overview') return json(await overview(env, url.searchParams.has('refresh')));
-      if (p === '/api/funnel') return json(await funnel(env, url.searchParams.has('refresh')));
+      if (p === '/api/overview') return json(labelOverview(await overview(env, url.searchParams.has('refresh')), await campaignNames(env)));
+      if (p === '/api/funnel') return json(labelFunnel(await funnel(env, url.searchParams.has('refresh')), await campaignNames(env)));
       if (p === '/api/chat' && post) {
         const b = await req.json();
         return json({ reply: await chat(env, b.message || '', b.history || []) });

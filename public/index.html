@@ -6,7 +6,7 @@
 <title>Sales by Gershon.AI</title>
 <meta name="theme-color" content="#FE1B04">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23FE1B04'/%3E%3Cpath d='M14 44l12-12 8 8 16-18' fill='none' stroke='%23fff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="/unified-theme.css?v=1.6.0">
+<link rel="stylesheet" href="/unified-theme.css?v=1.6.1">
 <style>
 .hv-kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
 .hv-k{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:12px}
@@ -39,7 +39,7 @@
 .stack{display:flex;height:18px;border-radius:6px;overflow:hidden;background:#f1f1f3}.stack div{height:18px}
 .srow{display:grid;grid-template-columns:minmax(150px,240px) 1fr 70px;gap:10px;align-items:center;margin:7px 0;cursor:pointer}
 .heat{display:grid;gap:3px;align-items:center}.heat .c{height:18px;border-radius:3px;background:#f1f1f3}.heat .c.g{background:#16a34a}.heat .c.o{background:#f59e0b}.heat .c.r{background:#fecaca}
-.heat .lb{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:6px;cursor:pointer}
+.heat .lb{font-size:12px;padding-right:6px;cursor:pointer}
 .vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-bottom:12px}
 .vcard{background:#fff;border:1px solid #e5e7eb;border-top:6px solid #d1d5db;border-radius:12px;padding:12px 14px}
 .vcard.green{border-top-color:#16a34a}.vcard.orange{border-top-color:#f59e0b}.vcard.red{border-top-color:#FE1B04}
@@ -73,7 +73,7 @@
     <div class="nav-h">Campaigns</div>
     <button data-t="camps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>All campaigns<span class="cnt" id="ccBadge" hidden></span></button>
     <div id="campNav"></div>
-    <button data-t="harvey"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z"/><path d="m4 7 8 6 8-6"/></svg>Harvey H01<span class="cnt" id="hvBadge" hidden></span></button>
+    <button data-t="harvey"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z"/><path d="m4 7 8 6 8-6"/></svg>Harvey (H01)<span class="cnt" id="hvBadge" hidden></span></button>
     <div class="nav-h">Pipeline</div>
     <button data-t="funnel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16M7 10h10M10 15h4M11 20h2"/></svg>Funnel</button>
     <button data-t="pipe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18l-7 8v6l-4 2v-8z"/></svg>Pipeline</button>
@@ -105,7 +105,7 @@
     <div class="card"><div class="row"><b>New leads per day — last 14 days</b><span class="sp"></span><span class="muted" id="ovTarget"></span></div><div class="bars tall" id="ovBars"></div><div class="dlab" id="ovDays"></div><div class="legend"><span><i style="background:#16a34a"></i>target met</span><span><i style="background:#f59e0b"></i>at least half the target</span><span><i style="background:#FE1B04"></i>under half</span><span><i style="border-top:2px dashed #111827;height:0;opacity:.5"></i>target</span></div></div>
     <div class="card"><b>Open deals by stage (GC Pipeline)</b><div id="ovPipe" style="margin-top:8px"></div><div class="legend"><span><i style="background:#f59e0b"></i>early (lead → pitched)</span><span><i style="background:#16a34a"></i>proposal sent / nurturing</span><span><i style="background:#FE1B04"></i>negotiating / closing — act now</span></div></div>
     <div class="card wrap"><b>All numbers</b><table id="ovCamp"></table></div>
-    <div class="muted" style="margin:4px 2px 16px">Source: Streak GC Campaigns (contacts, by Origin = campaign code), GC Pipeline (deals) and GC Clients (signed); H01 comes from Harvey. Colours: green = on track, orange = watch, red = needs you.</div>
+    <div class="muted" style="margin:4px 2px 16px">Source: Streak GC Campaigns (contacts, by Origin = campaign code), GC Pipeline (deals) and GC Clients (signed); the Harvey (H01) numbers come from Harvey itself. Colours: green = on track, orange = watch, red = needs you.</div>
   </section>
   <section id="t-chat" style="display:none">
     <div class="card"><div id="log"><div class="msg muted">Ask about the pipeline: “Who should I follow up this week?”, “Where are we with TEPCOMP?”, “Which proposals have been silent for 60+ days?”</div></div></div>
@@ -122,7 +122,7 @@
     <div class="card wrap"><b>Accepted on LinkedIn, no Streak deal yet</b><table id="fcAcc"></table></div>
   </section>
   <section id="t-harvey" style="display:none">
-    <div class="card"><div class="row"><b id="hvTitle">GC Campaign H01 — Harvey</b><span class="sp"></span><span class="muted" id="hvSync"></span><button class="b" id="hvReload">Refresh</button></div><div class="muted" id="hvWarn"></div></div>
+    <div class="card"><div class="row"><b id="hvTitle">Harvey (H01)</b><span class="sp"></span><span class="muted" id="hvSync"></span><button class="b" id="hvReload">Refresh</button></div><div class="muted" id="hvWarn"></div></div>
     <div class="hv-kpis" id="hvKpis"></div>
     <div class="card"><div class="row"><b>Last 14 days</b><span class="sp"></span><span class="muted" id="hvTarget"></span></div><div class="bars" id="hvBars" title="New companies per day"></div><div class="wrap"><table id="hvAct"></table></div></div>
     <div class="card"><div class="row"><div class="chips" id="hvChips"></div><span class="sp"></span><input id="hvQ" placeholder="Search name, company, email" style="max-width:260px"></div></div>
@@ -179,10 +179,10 @@
 </div>
 </div>
 <script>
-const APP_VERSION='v1.6.0';
+const APP_VERSION='v1.6.1';
 const $=s=>document.querySelector(s);
 document.querySelectorAll('.appver').forEach(e=>e.textContent=APP_VERSION);
-const TITLES={overview:'Overview',camps:'Campaigns',camp:'Campaign',harvey:'Harvey — Campaign H01',chat:'Chat',due:'Due follow-ups',drafts:'Drafts',funnel:'Funnel',pipe:'Pipeline',settings:'Settings'};
+const TITLES={overview:'Overview',camps:'Campaigns',camp:'Campaign',harvey:'Harvey (H01)',chat:'Chat',due:'Due follow-ups',drafts:'Drafts',funnel:'Funnel',pipe:'Pipeline',settings:'Settings'};
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 async function api(p,b){const r=await fetch(p,b===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||r.status);return j}
 let deals=[],hist=[];
@@ -223,7 +223,7 @@ async function loadDrafts(){
   <div class="row">${d.status==='linkedin_queue'?`<button class="b p" onclick="act(${d.id},'done')">Mark sent</button>`:`<button class="b p" onclick="act(${d.id},'approve')">${d.channel==='email'?'Approve &amp; send':'Approve → LinkedIn queue'}</button>`}<button class="b" onclick="act(${d.id},'reject')">Discard</button></div></div>`).join(''):'<div class="card muted">No drafts waiting.</div>';
 }
 async function act(id,a){const c=$('#d'+id),data={};c.querySelectorAll('[data-f]').forEach(e=>data[e.dataset.f]=e.value);try{await api(`/api/drafts/${id}/${a}`,data);loadDrafts();loadPipe()}catch(e){alert(e.message)}}
-function show(t){let sec=t;if(/^camp-/.test(t)){sec='camp';CUR=t.slice(5)}$('#pageTitle').textContent=sec==='camp'?'Campaign '+CUR:TITLES[t];$('#app').classList.remove('open');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));['overview','chat','due','drafts','funnel','pipe','harvey','camps','camp','settings'].forEach(x=>$('#t-'+x).style.display=x===sec?'block':'none');if(sec==='overview')loadOverview();if(sec==='camps')loadCamps();if(sec==='camp')loadCamps(false,false,true);if(t==='drafts')loadDrafts();if(t==='funnel')loadFunnel();if(t==='harvey')loadHarvey();if(t==='settings')loadSettings();history.replaceState(null,'','#'+t)}
+function show(t){let sec=t;if(/^camp-/.test(t)){sec='camp';CUR=t.slice(5)}$('#pageTitle').textContent=sec==='camp'?CL(CUR):TITLES[t];$('#app').classList.remove('open');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));['overview','chat','due','drafts','funnel','pipe','harvey','camps','camp','settings'].forEach(x=>$('#t-'+x).style.display=x===sec?'block':'none');if(sec==='overview')loadOverview();if(sec==='camps')loadCamps();if(sec==='camp')loadCamps(false,false,true);if(t==='drafts')loadDrafts();if(t==='funnel')loadFunnel();if(t==='harvey')loadHarvey();if(t==='settings')loadSettings();history.replaceState(null,'','#'+t)}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.t));
 let CUR=null;
 $('#syncBtn').onclick=async()=>{$('#syncBtn').textContent='Syncing…';try{const r=await api('/api/sync',{});$('#status').textContent=r.synced+' deals synced';await loadPipe()}catch(e){alert(e.message)}$('#syncBtn').textContent='Sync Streak'};
@@ -248,9 +248,9 @@ async function loadFunnel(refresh){
   $('#fcSteps').innerHTML=f.steps.map(s=>{const pct=s.n==null?0:Math.max(.6,100*s.n/top);const base=s.of&&byId[s.of]&&byId[s.of].n;const conv=(base&&s.n!=null)?Math.round(1000*s.n/base)/10+'% of '+byId[s.of].label.split(' ')[0].toLowerCase():'';
     return `<div style="display:grid;grid-template-columns:minmax(150px,230px) 1fr 70px 110px;gap:10px;align-items:center;margin:6px 0"><span>${esc(s.label)} <span class="muted">· ${esc(s.src)}</span></span><div style="background:#f1f1f3;border-radius:6px;height:18px"><div style="width:${pct}%;height:18px;border-radius:6px;background:${s.n==null?'#e5e7eb':'#FE1B04'}"></div></div><b style="text-align:right">${fmt(s.n)}</b><span class="muted" style="text-align:right">${s.note?'':conv}</span></div>${s.note?`<div class="muted" style="margin:-4px 0 6px">${esc(s.note)}</div>`:''}`}).join('');
   const so=f.stage_order;
-  $('#fcSrc').innerHTML='<tr><th>Source</th>'+so.map(k=>`<th class="hide-sm">${esc(f.stage_names[k].replace(/^\d+\.\s*/,''))}</th>`).join('')+'<th>Total</th></tr>'+f.by_source.map(r=>`<tr><td>${esc(r.origin)}</td>`+so.map(k=>`<td class="hide-sm">${r.stages[k]||''}</td>`).join('')+`<td><b>${r.total}</b></td></tr>`).join('');
-  $('#fcDeals').innerHTML=f.radar_deals.length?'<tr><th>Deal</th><th>Stage</th><th>Source field</th></tr>'+f.radar_deals.map(d=>`<tr><td><b>${esc(d.name)}</b></td><td><span class="tag">${esc(d.stage_name)}</span></td><td>${esc(d.origin)}</td></tr>`).join(''):'<tr><td class="muted">None yet.</td></tr>';
-  $('#fcClients').innerHTML=`<tr><td colspan="4" class="muted">${f.clients_total} clients in GC Clients · ${f.clients_active} active (Started / On Going) · by source: ${f.clients_by_source.map(x=>esc(x.origin)+' '+x.n).join(', ')}</td></tr><tr><th>Client</th><th>Status</th><th class="hide-sm">Source</th><th>Came from Radar</th></tr>`+f.clients.map(c=>`<tr><td>${c.active?'<b>'+esc(c.name)+'</b>':esc(c.name)}</td><td><span class="tag">${esc(c.status)}</span></td><td class="hide-sm">${esc(c.origin)}</td><td>${c.viaRadar?'<b>yes</b>':(c.onRadar?'on Radar later':'no')}</td></tr>`).join('');
+  $('#fcSrc').innerHTML='<tr><th>Source</th>'+so.map(k=>`<th class="hide-sm">${esc(f.stage_names[k].replace(/^\d+\.\s*/,''))}</th>`).join('')+'<th>Total</th></tr>'+f.by_source.map(r=>`<tr><td>${esc(r.label)}</td>`+so.map(k=>`<td class="hide-sm">${r.stages[k]||''}</td>`).join('')+`<td><b>${r.total}</b></td></tr>`).join('');
+  $('#fcDeals').innerHTML=f.radar_deals.length?'<tr><th>Deal</th><th>Stage</th><th>Source field</th></tr>'+f.radar_deals.map(d=>`<tr><td><b>${esc(d.name)}</b></td><td><span class="tag">${esc(d.stage_name)}</span></td><td>${esc(d.label)}</td></tr>`).join(''):'<tr><td class="muted">None yet.</td></tr>';
+  $('#fcClients').innerHTML=`<tr><td colspan="4" class="muted">${f.clients_total} clients in GC Clients · ${f.clients_active} active (Started / On Going) · by source: ${f.clients_by_source.map(x=>esc(x.label)+' '+x.n).join(', ')}</td></tr><tr><th>Client</th><th>Status</th><th class="hide-sm">Source</th><th>Came from Radar</th></tr>`+f.clients.map(c=>`<tr><td>${c.active?'<b>'+esc(c.name)+'</b>':esc(c.name)}</td><td><span class="tag">${esc(c.status)}</span></td><td class="hide-sm">${esc(c.label)}</td><td>${c.viaRadar?'<b>yes</b>':(c.onRadar?'on Radar later':'no')}</td></tr>`).join('');
   $('#fcAcc').innerHTML=f.accepted_no_deal.length?'<tr><th>Person</th><th>Company</th><th class="hide-sm">Grade</th><th>Accepted</th></tr>'+f.accepted_no_deal.map(p=>`<tr><td>${p.linkedin?`<a href="${esc(p.linkedin)}" target="_blank" rel="noopener">${esc(p.name)}</a>`:esc(p.name)}</td><td>${esc(p.company||'—')}</td><td class="hide-sm">${esc(p.grade||'')}</td><td>${day(p.connected_at)}</td></tr>`).join(''):'<tr><td class="muted">None.</td></tr>';
 }
 $('#fcRefresh').onclick=()=>loadFunnel(true);
@@ -284,10 +284,10 @@ async function loadOverview(refresh){
   const jt=Math.max(1,k.contacted||0),jc=i=>i<2?'#f59e0b':'#16a34a';
   $('#ovJourney').innerHTML=steps.map(([l,n,h],i)=>{const p=i?steps[i-1][1]:0;const conv=i&&p?Math.round(1000*n/p)/10+'%':'';return `<div class="jrow"><span><b>${esc(l)}</b> <span class="muted" style="font-size:12px">· ${esc(h)}</span></span><div style="background:#f1f1f3;border-radius:6px;height:20px"><div style="width:${Math.max(.6,100*(n||0)/jt)}%;height:20px;border-radius:6px;background:${jc(i)}"></div></div><b style="text-align:right">${fmt(n)}</b><span class="muted" style="text-align:right;font-size:12px">${conv?conv+' of previous':''}</span></div>`}).join('');
   // 3. Health tiles
-  $('#ovHealth').innerHTML=C.map(r=>`<div class="htile ${r.health}" onclick="show('${OVGO(r.code)}')"><b>${esc(r.code)} <span class="st ${r.health}" style="float:right">${esc(OVL(r.stale_days))}</span></b><div class="nm">${esc(r.label.replace(/^\S+\s·\s/,''))}</div><div class="nums">${fmt(r.contacted)} contacted · ${r.new7} this week · ${r.responded} answered · ${r.deals} deals${r.src==='Harvey'&&(r.waiting_approval||r.followup_due)?` · <span style="color:#d11200">${r.waiting_approval||0} to approve</span>`:''}</div></div>`).join('');
+  $('#ovHealth').innerHTML=C.map(r=>`<div class="htile ${r.health}" onclick="show('${OVGO(r.code)}')"><b>${esc(r.label)}</b><div class="nm"><span class="st ${r.health}">${esc(OVL(r.stale_days))}</span></div><div class="nums">${fmt(r.contacted)} contacted · ${r.new7} this week · ${r.responded} answered · ${r.deals} deals${r.src==='Harvey'&&(r.waiting_approval||r.followup_due)?` · <span style="color:#d11200">${r.waiting_approval||0} to approve</span>`:''}</div></div>`).join('');
   // 4. Results stack per campaign
   const smx=Math.max(1,...C.map(r=>r.contacted));
-  $('#ovStack').innerHTML=C.map(r=>{const yes=Math.min(r.responded,r.contacted),no=Math.max(0,r.contacted-yes),w=v=>100*v/smx;return `<div class="srow" onclick="show('${OVGO(r.code)}')"><span><span class="dot ${r.health}"></span> <b>${esc(r.code)}</b> <span class="muted">${r.response_rate!=null?r.response_rate+'% reply':''}${r.deals?' · '+r.deals+' deal'+(r.deals>1?'s':''):''}${r.clients?' · '+r.clients+' client'+(r.clients>1?'s':''):''}</span></span><div class="stack" style="background:transparent"><div style="width:${w(yes)}%;background:#16a34a" title="${yes} answered"></div><div style="width:${w(no)}%;background:#FE1B04" title="${no} no answer yet"></div></div><b style="text-align:right">${fmt(r.contacted)}</b></div>`}).join('');
+  $('#ovStack').innerHTML=C.map(r=>{const yes=Math.min(r.responded,r.contacted),no=Math.max(0,r.contacted-yes),w=v=>100*v/smx;return `<div class="srow" onclick="show('${OVGO(r.code)}')"><span><span class="dot ${r.health}"></span> <b>${esc(r.label)}</b> <span class="muted">${r.response_rate!=null?r.response_rate+'% reply':''}${r.deals?' · '+r.deals+' deal'+(r.deals>1?'s':''):''}${r.clients?' · '+r.clients+' client'+(r.clients>1?'s':''):''}</span></span><div class="stack" style="background:transparent"><div style="width:${w(yes)}%;background:#16a34a" title="${yes} answered"></div><div style="width:${w(no)}%;background:#FE1B04" title="${no} no answer yet"></div></div><b style="text-align:right">${fmt(r.contacted)}</b></div>`}).join('');
   // 5. Daily bars coloured vs target
   const A=o.daily,t=o.daily_target;
   $('#ovBars').innerHTML=barsHTML(A,'n',t);$('#ovDays').innerHTML=dayLabels(A);
@@ -376,7 +376,8 @@ async function hvAi(pid){$('#hvAiBtn').textContent='Writing…';try{const d=awai
 
 /* ---------- Claude campaigns (CC01, CC02, …) ---------- */
 let CC=null,c1Filter='all';
-const CN=c=>c.code+(c.name?' · '+c.name:'');
+const CN=c=>c.label;
+const CL=code=>{const n=CC&&CC.names&&CC.names[code];return n?`${n} (${code})`:CC?`Unnamed campaign (${code})`:'Campaign'};
 const IDLE=c=>c.idle_days==null?'no activity':c.idle_days===0?'active today':c.idle_days===1?'active yesterday':c.idle_days+' days without activity';
 const BC=(v,t)=>v>=t?'g':v>=t/2&&v>0?'o':'r';
 function barsHTML(A,key,t){const mx=Math.max(1,t,...A.map(a=>a[key]));return A.map(a=>`<div class="${BC(a[key],t)}" style="height:${Math.max(2,100*a[key]/mx)}%" title="${a.day}: ${a[key]}"></div>`).join('')+`<span class="tline" style="bottom:${100*t/mx}%"></span>`}
@@ -388,17 +389,17 @@ async function loadCamps(refresh,quiet,single){
     try{CC=await api('/api/campaigns'+(refresh?'?refresh=1':''))}catch(e){if(!quiet){$('#ccAt').textContent='';$('#ccWarn').textContent=e.message;$('#c1Warn').textContent=e.message}return}}
   const T=CC.totals;
   $('#ccBadge').textContent=T.to_check;$('#ccBadge').hidden=!T.to_check;$('#ccBadge').title='Emails back to check';
-  $('#campNav').innerHTML=CC.campaigns.map(c=>`<button data-t="camp-${c.code}" class="${location.hash==='#camp-'+c.code?'on':''}" title="${esc(CN(c)+' — '+IDLE(c))}"><span class="dot ${c.health}" style="width:8px;height:8px;margin:0 8px 0 4px;flex:none"></span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(CN(c))}</span>${c.to_check?`<span class="cnt">${c.to_check}</span>`:''}</button>`).join('');
+  $('#campNav').innerHTML=CC.campaigns.map(c=>`<button data-t="camp-${c.code}" class="${location.hash==='#camp-'+c.code?'on':''}" title="${esc(CN(c)+' — '+IDLE(c))}"><span class="dot ${c.health}" style="width:8px;height:8px;margin:0 8px 0 4px;flex:none"></span><span style="white-space:normal;text-align:left;line-height:1.25">${esc(CN(c))}</span>${c.to_check?`<span class="cnt">${c.to_check}</span>`:''}</button>`).join('');
   $('#campNav').querySelectorAll('button').forEach(b=>b.onclick=()=>show(b.dataset.t));
   $('#ccAt').textContent='Updated '+new Date(CC.generated_at).toLocaleString();
   const w=[];if(CC.error)w.push('Last refresh failed: '+CC.error);if(CC.missing&&CC.missing.length)w.push('Could not read: '+CC.missing.join(', '));$('#ccWarn').textContent=w.join(' · ');
   $('#ccHead').innerHTML=`${T.campaigns} campaigns · <span class="dot green"></span> ${T.green} · <span class="dot orange"></span> ${T.orange} · <span class="dot red"></span> ${T.red}`;
-  $('#ccHealth').innerHTML=CC.campaigns.map(c=>`<div class="htile ${c.health}" onclick="show('camp-${c.code}')"><b>${esc(c.code)} <span class="st ${c.health}" style="float:right">${esc(IDLE(c))}</span></b><div class="nm">${esc(c.name||c.description)}</div><div class="nums">${fmt(c.reached)} reached · ${c.last7} this week · ${c.replies} replies · ${c.calls} calls</div></div>`).join('');
+  $('#ccHealth').innerHTML=CC.campaigns.map(c=>`<div class="htile ${c.health}" onclick="show('camp-${c.code}')"><b>${esc(CN(c))}</b><div class="nm"><span class="st ${c.health}">${esc(IDLE(c))}</span></div><div class="nums">${fmt(c.reached)} reached · ${c.last7} this week · ${c.replies} replies · ${c.calls} calls</div></div>`).join('');
   const smx=Math.max(1,...CC.campaigns.map(c=>c.reached));
-  $('#ccStack').innerHTML=CC.campaigns.map(c=>{const o=c.outcome,w=v=>100*v/smx;return `<div class="srow" onclick="show('camp-${c.code}')"><span><span class="dot ${c.health}"></span> <b>${esc(c.code)}</b> <span class="muted">${esc(c.name)}</span></span><div class="stack" style="background:transparent"><div style="width:${w(o.replied)}%;background:#16a34a" title="${o.replied} real replies or further"></div><div style="width:${w(o.to_check)}%;background:#f59e0b" title="${o.to_check} emails back to check"></div><div style="width:${w(o.no_reply)}%;background:#FE1B04" title="${o.no_reply} no reply yet"></div></div><b style="text-align:right">${fmt(c.reached)}</b></div>`}).join('');
+  $('#ccStack').innerHTML=CC.campaigns.map(c=>{const o=c.outcome,w=v=>100*v/smx;return `<div class="srow" onclick="show('camp-${c.code}')"><span><span class="dot ${c.health}"></span> <b>${esc(CN(c))}</b></span><div class="stack" style="background:transparent"><div style="width:${w(o.replied)}%;background:#16a34a" title="${o.replied} real replies or further"></div><div style="width:${w(o.to_check)}%;background:#f59e0b" title="${o.to_check} emails back to check"></div><div style="width:${w(o.no_reply)}%;background:#FE1B04" title="${o.no_reply} no reply yet"></div></div><b style="text-align:right">${fmt(c.reached)}</b></div>`}).join('');
   const days=CC.activity.map(a=>a.day);
   $('#ccHeat').style.gridTemplateColumns=`minmax(120px,220px) repeat(${days.length},1fr)`;
-  $('#ccHeat').innerHTML='<span></span>'+days.map(d=>`<span class="muted" style="font-size:10px;text-align:center">${+d.slice(8)}</span>`).join('')+CC.campaigns.map(c=>{const t=c.target||CC.daily_target;return `<span class="lb" onclick="show('camp-${c.code}')"><span class="dot ${c.health}"></span> ${esc(CN(c))}</span>`+c.activity.map(a=>`<span class="c ${a.reached>=t?'g':a.reached||a.sent?'o':'r'}" title="${esc(c.code)} ${a.day}: ${a.reached} new, ${a.sent} emails sent"></span>`).join('')}).join('');
+  $('#ccHeat').innerHTML='<span></span>'+days.map(d=>`<span class="muted" style="font-size:10px;text-align:center">${+d.slice(8)}</span>`).join('')+CC.campaigns.map(c=>{const t=c.target||CC.daily_target;return `<span class="lb" onclick="show('camp-${c.code}')"><span class="dot ${c.health}"></span> ${esc(CN(c))}</span>`+c.activity.map(a=>`<span class="c ${a.reached>=t?'g':a.reached||a.sent?'o':'r'}" title="${esc(CN(c))} ${a.day}: ${a.reached} new, ${a.sent} emails sent"></span>`).join('')}).join('');
   const K=(n,l,hot)=>`<div class="hv-k${hot&&n?' hot':''}"><b>${fmt(n)}</b><span>${l}</span></div>`;
   $('#ccKpis').innerHTML=K(T.reached,'Companies reached')+K(T.replies,'Real replies')+K(T.calls,'Calls / meetings')+K(T.signed,'Signed clients')+K(T.to_check,'Emails back to check',1);
   const A=CC.activity;
@@ -409,10 +410,10 @@ async function loadCamps(refresh,quiet,single){
 }
 function renderCamp(){
   const c=CC&&CC.campaigns.find(x=>x.code===CUR);
-  if(!c){$('#c1Title').textContent=CUR;$('#c1Warn').textContent=CC?'No lead with Origin '+CUR+' in Streak.':'';return}
+  if(!c){$('#c1Title').textContent=CL(CUR);$('#pageTitle').textContent=CL(CUR);$('#c1Warn').textContent=CC?'No lead yet: no Streak box has '+CUR+' in its Origin field.':'';return}
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==='camp-'+c.code));
-  $('#c1Title').textContent=CN(c);$('#pageTitle').textContent='Campaign '+CN(c);$('#c1Dot').className='dot '+c.health;$('#c1Status').textContent=IDLE(c);$('#c1Status').className='st '+c.health;
-  $('#c1Links').innerHTML=c.page?`<button class="b" onclick="show('${c.page}')">Open ${esc(c.code)} workspace →</button>`:'';
+  $('#c1Title').textContent=CN(c);$('#pageTitle').textContent=CN(c);$('#c1Dot').className='dot '+c.health;$('#c1Status').textContent=IDLE(c);$('#c1Status').className='st '+c.health;
+  $('#c1Links').innerHTML=c.page?`<button class="b" onclick="show('${c.page}')">Open ${esc(CN(c))} workspace →</button>`:'';
   $('#c1Name').value=c.name||'';$('#c1Desc').value=c.description;$('#c1Target').value=c.target??'';$('#c1Msg').textContent='';
   const w=[];if(c.false_responded)w.push(`${c.false_responded} lead(s) sit in "2. Responded" in Streak with no email back — not counted as replies.`);if(c.to_check)w.push(`${c.to_check} email(s) came back on leads still in "Contacted": mark each one below as a real reply or an auto-reply.`);
   $('#c1Warn').textContent=w.join(' ');

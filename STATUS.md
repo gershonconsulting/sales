@@ -1,5 +1,5 @@
 # STATUS — sales.gershon.ai (Sales by Gershon.AI)
-Last updated: 2026-11-24 · v1.6.0
+Last updated: 2026-12-24 · v1.6.1
 
 Deploy: push to `main` → Cloudflare Workers Builds (Worker `sales-gershon`). Details: HANDOFF.txt.
 
@@ -16,6 +16,7 @@ Deploy: push to `main` → Cloudflare Workers Builds (Worker `sales-gershon`). D
 - ✅ v1.5.2 Due page explains itself: rule per stage, "nothing is sent from here", link to Drafts; buttons renamed Draft email / Draft LinkedIn / Draft emails for all
 
 - ✅ v1.6.0 Botdog: API key box in Settings + daily status of every Botdog campaign (invited / accepted / replies, never-started campaigns in red)
+- ✅ v1.6.1 Campaigns are written name first, code in brackets on every page: E2 Visa (CC01), FDA Registration (CC12), Harvey (H01)… Never show a bare code: use `campaignLabel` (src/claude-campaigns.js)
 
 ## Open ❌
 - ❌ Botdog API key to be pasted in Settings by Olivier

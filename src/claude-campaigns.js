@@ -8,15 +8,41 @@ const DAY = 86400000;
 
 // what each code is (editable in the app; these are the defaults)
 export const DEFAULT_META = {
-  CC01: { name: 'E2 New Companies', description: 'New companies from E2 filings, emailed to the CEO' },
+  CC01: { name: 'E2 Visa', description: 'New companies from E2 filings, emailed to the CEO' },
   CC02: { name: 'Europe to US Growth', description: 'European companies expanding to the US' },
   CC03: { name: 'SelectUSA Alumni', description: 'Companies that attended SelectUSA' },
   CC08: { name: 'E2 Snov Sequence', description: 'E2 email sequence sent through Snov (finished)' },
   CC09: { name: 'European Trade Agencies', description: 'US offices of European trade agencies — referral partners' },
   CC10: { name: 'STATION F Future 40', description: 'Congratulations to the STATION F Future 40 startups (CEO + 2nd exec)' },
   CC11: { name: 'Business France Delegations', description: 'Companies in Business France US delegations (Team France Export)' },
+  CC12: { name: 'FDA Registration', description: 'Non-US companies with a recent FDA clearance or registration' },
   H01: { name: 'Harvey', description: 'Harvey cold-email agent', page: 'harvey' },
 };
+
+// How a campaign is written everywhere: name first, code in brackets — "E2 Visa (CC01)", never a bare code.
+// Origins that are not campaign codes (Botdog, CES 2026, Friend…) are returned unchanged.
+export function campaignLabel(origin, names = defaultNames()) {
+  if (!CODE_RE.test(origin)) return origin;
+  const code = origin.toUpperCase();
+  return `${names[code] || 'Unnamed campaign'} (${code})`;
+}
+function mergeNames(meta) {
+  const out = {};
+  for (const [code, m] of [...Object.entries(DEFAULT_META), ...Object.entries(meta)]) if (CODE_RE.test(code) && m && m.name) out[code] = m.name;
+  return out;
+}
+const defaultNames = () => mergeNames({});
+// code -> name, including names edited in the app
+export const campaignNames = async (env) => mergeNames(await getJSON(env, 'campaign_meta', {}));
+
+// Labels are added when a page is read, not when its cache is built, so a renamed campaign shows at once.
+export function labelOverview(o, names) {
+  return { ...o, campaigns: o.campaigns.map((r) => (CODE_RE.test(r.code) ? { ...r, label: campaignLabel(r.code, names) } : r)) };
+}
+export function labelFunnel(f, names) {
+  const add = (list) => (list || []).map((x) => ({ ...x, label: campaignLabel(x.origin, names) }));
+  return { ...f, by_source: add(f.by_source), radar_deals: add(f.radar_deals), clients: add(f.clients), clients_by_source: add(f.clients_by_source) };
+}
 
 // health by days since the last activity (new lead, email out or email in):
 // green = active within 3 days, orange = more than 3 days, red = more than 6 days
@@ -130,7 +156,7 @@ export function summarize(rows, { overrides = {}, meta = {}, now = Date.now(), g
     const outcome = { no_reply: leads.filter((x) => !x.inbound && !x.real).length, to_check: leads.filter((x) => !x.real && x.inbound).length, replied: n(3) };
     const target = md.target != null && md.target !== '' ? +md.target : null;
     return {
-      code, name: md.name || '', description: md.description || 'Claude campaign',
+      code, name: md.name || '', label: campaignLabel(code, { [code]: md.name }), description: md.description || 'Claude campaign',
       last_activity: lastActivity || null, ...health(lastActivity, now), outcome, page: md.page || null, target,
       status: last7 ? 'active' : 'quiet', last_created: lastCreated || null, last7,
       reached: leads.length, replies: n(3), calls: n(4), signed: n(6),
@@ -175,6 +201,7 @@ export async function campaignsApi(req, env, p, streak) {
       try { cache = await refreshCampaigns(env, streak); } catch (e) { if (!cache) throw e; cache.error = String(e.message || e); }
     }
     const out = summarize(cache.rows, { overrides: await getJSON(env, 'campaign_overrides', {}), meta: await getJSON(env, 'campaign_meta', {}), generated_at: cache.at });
+    out.names = await campaignNames(env);
     out.missing = cache.missing || [];
     out.error = cache.error || null;
     return out;
