@@ -6,7 +6,7 @@
 <title>Sales by Gershon.AI</title>
 <meta name="theme-color" content="#FE1B04">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23FE1B04'/%3E%3Cpath d='M14 44l12-12 8 8 16-18' fill='none' stroke='%23fff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="/unified-theme.css?v=1.7.0">
+<link rel="stylesheet" href="/unified-theme.css?v=1.7.1">
 <style>
 .hv-kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
 .hv-k{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:12px}
@@ -189,7 +189,7 @@
 </div>
 </div>
 <script>
-const APP_VERSION='v1.7.0';
+const APP_VERSION='v1.7.1';
 const $=s=>document.querySelector(s);
 document.querySelectorAll('.appver').forEach(e=>e.textContent=APP_VERSION);
 const TITLES={overview:'Overview',camps:'Campaigns',camp:'Campaign',report:'Weekly report',harvey:'Harvey (H01)',chat:'Chat',due:'Due follow-ups',drafts:'Drafts',funnel:'Funnel',pipe:'Pipeline',settings:'Settings'};
@@ -290,7 +290,7 @@ async function loadOverview(refresh){
     V(dealC,'Deals moving',fmt(k.hot)+' <span style="font-size:15px;color:#6b7280;font-weight:400">hot</span>',`${fmt(k.proposal_plus)} with a proposal · ${fmt(k.open_deals)} open deals · ${fmt(k.clients_active)} active clients`)+
     V(runC,'Campaigns running',cnt('green')+' <span style="font-size:15px;color:#6b7280;font-weight:400">of '+C.length+' active</span>',`${cnt('orange')} slowing down · ${cnt('red')} stopped (6+ days idle)`);
   // 2. Journey: one funnel for all campaigns
-  const steps=[['Contacted',k.contacted,'companies reached'],['Answered',k.responded,'replied, call or pitched'],['Call / meeting',k.calls,'call booked or held'],['Open deal',k.open_deals,'in GC Pipeline'],['Proposal sent',k.proposal_plus,'proposal or later'],['Negotiating / closing',k.hot,'closest to signing'],['Active client',k.clients_active,'in GC Clients']];
+  const steps=[['Contacted',k.contacted,'companies reached'],['Answered',k.responded,'replied, call or pitched'],['Open deal',k.open_deals,'in GC Pipeline'],['Call / meeting',k.calls,'call scheduled or later'],['Proposal sent',k.proposal_plus,'proposal or later'],['Negotiating / closing',k.hot,'closest to signing'],['Active client',k.clients_active,'in GC Clients']];
   const jt=Math.max(1,k.contacted||0),jc=i=>i<2?'#f59e0b':'#16a34a';
   $('#ovJourney').innerHTML=steps.map(([l,n,h],i)=>{const p=i?steps[i-1][1]:0;const conv=i&&p?Math.round(1000*n/p)/10+'%':'';return `<div class="jrow"><span><b>${esc(l)}</b> <span class="muted" style="font-size:12px">· ${esc(h)}</span></span><div style="background:#f1f1f3;border-radius:6px;height:20px"><div style="width:${Math.max(.6,100*(n||0)/jt)}%;height:20px;border-radius:6px;background:${jc(i)}"></div></div><b style="text-align:right">${fmt(n)}</b><span class="muted" style="text-align:right;font-size:12px">${conv?conv+' of previous':''}</span></div>`}).join('');
   // 3. Health tiles

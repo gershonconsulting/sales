@@ -8,6 +8,9 @@ export const CAMPAIGN_STAGES = { '5001': 'Contacted', '5002': 'Responded', '5003
 const RESPONDED = new Set(['5002', '5003', '5004']);
 const PROPOSAL_PLUS = new Set(['5011', '5013', '5005', '5015']);
 const HOT = new Set(['5005', '5015']);
+// Call / meeting = "Call Scheduled" or any later stage, in both pipelines (Recycled is not a later stage)
+const CAMPAIGN_CALL = new Set(['5003', '5004']);
+const DEAL_CALL = new Set(['5010', '5003', ...PROPOSAL_PLUS]);
 const ACTIVE_CLIENT = new Set(['5009', '5004']);
 export const DAILY_TARGET = 10; // objective: 10 new leads per day
 const DAY = 86400000;
@@ -16,6 +19,10 @@ const DAY = 86400000;
 const rowLabel = (code) => (code === 'Botdog' ? 'Botdog · LinkedIn (Radar)' : campaignLabel(code));
 // campaign codes first (CC01, CC02…, H01, Botdog), then the rest by size
 const rank = (code) => (/^CC\d+$/i.test(code) ? 0 : /^H\d+$/i.test(code) ? 1 : code === 'Botdog' ? 2 : 3);
+
+// company name for matching a campaign box with its deal: "ACME Inc. (TP)" -> "acme"
+const company = (b) => String(b.name || '').toLowerCase().replace(/\s*\([^)]*\)\s*$/, '').replace(/\./g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
+  .replace(/( (inc|llc|ltd|limited|corp|gmbh|srl|spa|sas|bv|ab|oy|as))+$/, '');
 
 const ts = (v) => (typeof v === 'number' ? v : Date.parse(v || '') || 0);
 const dayKey = (t) => new Date(t).toISOString().slice(0, 10);
@@ -35,7 +42,6 @@ export function buildOverview({ campaignDef, campaignBoxes, pipelineDef, gcBoxes
     const r = row(originOf(cm, b) || 'No campaign set');
     r.contacted++;
     if (RESPONDED.has(b.stageKey)) r.responded++;
-    if (b.stageKey === '5003') r.calls++;
     if (b.stageKey === '5004') r.pitched++;
     if (b.stageKey === '5006') r.recycled++;
     const c = ts(b.creationTimestamp);
@@ -46,16 +52,28 @@ export function buildOverview({ campaignDef, campaignBoxes, pipelineDef, gcBoxes
 
   // GC Pipeline: open deals per campaign code (same Origin names across pipelines)
   const stageTotals = Object.fromEntries(STAGE_ORDER.map((k) => [k, 0]));
-  let recycledDeals = 0;
+  let recycledDeals = 0, calls = 0;
+  const dealCalls = new Set(); // companies already counted from GC Pipeline
+  const dealCallsByRow = {};
   for (const b of gcBoxes || []) {
     if (b.stageKey === '5012') { recycledDeals++; continue; }
     if (stageTotals[b.stageKey] != null) stageTotals[b.stageKey]++;
-    const o = originOf(pm, b);
+    const o = originOf(pm, b), call = DEAL_CALL.has(b.stageKey);
+    if (call) { calls++; dealCalls.add(company(b)); }
     if (!o || !rows[o]) continue; // only attribute deals to campaigns that exist in GC Campaigns
     const r = rows[o];
     r.deals++;
+    if (call) { r.calls++; (dealCallsByRow[o] ||= new Set()).add(company(b)); }
     if (PROPOSAL_PLUS.has(b.stageKey)) r.proposal++;
     if (HOT.has(b.stageKey)) r.hot++;
+  }
+
+  // Campaign boxes at Call Scheduled or later, unless the same company was already counted as a deal
+  for (const b of campaignBoxes || []) {
+    if (!CAMPAIGN_CALL.has(b.stageKey)) continue;
+    const o = originOf(cm, b) || 'No campaign set', name = company(b);
+    if (!name || !dealCalls.has(name)) calls++;
+    if (!name || !(dealCallsByRow[o] && dealCallsByRow[o].has(name))) rows[o].calls++;
   }
 
   // GC Clients: signed
@@ -69,7 +87,9 @@ export function buildOverview({ campaignDef, campaignBoxes, pipelineDef, gcBoxes
     r.src = 'Harvey';
     r.contacted = Math.max(r.contacted, hv.contacted || 0);
     r.responded = Math.max(r.responded, hv.replied || 0);
-    r.calls = Math.max(r.calls, hv.meetings || 0);
+    const extra = Math.max(0, (hv.meetings || 0) - r.calls); // meetings Streak does not have
+    r.calls += extra;
+    calls += extra;
     r.waiting_approval = hv.waiting_approval || 0;
     r.followup_due = hv.followup_due || 0;
     r.bounced = hv.bounced || 0;
@@ -97,7 +117,7 @@ export function buildOverview({ campaignDef, campaignBoxes, pipelineDef, gcBoxes
       campaigns: list.filter((r) => rank(r.code) < 3).length,
       contacted, responded,
       response_rate: contacted ? Math.round((1000 * responded) / contacted) / 10 : null,
-      calls: sum('calls'),
+      calls,
       new_leads_7d: last7,
       target_7d: DAILY_TARGET * 7,
       open_deals: openDeals,
