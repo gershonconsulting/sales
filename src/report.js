@@ -1,6 +1,7 @@
 // Monday report: one weekly report for every campaign, stored in D1 (settings 'report:<week start>'),
 // shown on the Report page and emailed. Weeks run Monday to Sunday, New York time.
-import { summarize, refreshCampaigns } from './claude-campaigns.js';
+import { summarize, refreshCampaigns, campaignNames } from './claude-campaigns.js';
+import { fetchLinkedin, linkedinWeek } from './linkedin.js';
 
 export const REPORT_HOUR = 7; // New York time, Monday
 const TZ = 'America/New_York';
@@ -41,7 +42,7 @@ export function rangeLabel(a, b) {
   return `${left}–${ma === mb ? '' : MON[mb - 1] + ' '}${db}, ${yb}`;
 }
 
-export function buildReport({ rows, overrides = {}, meta = {}, now = Date.now(), previous = null, due = null, missing = [] }) {
+export function buildReport({ rows, overrides = {}, meta = {}, now = Date.now(), previous = null, due = null, missing = [], linkedin = null, names }) {
   const w = lastWeek(now);
   const inWeek = (t) => t >= w.from && t < w.to;
   const s = summarize(rows, { overrides, meta, now });
@@ -76,6 +77,8 @@ export function buildReport({ rows, overrides = {}, meta = {}, now = Date.now(),
     late_days: Math.floor((now - w.to) / DAY),
     totals: { new: sum('new'), new_before: sum('new_before'), target: sum('target'), emailed: sum('emailed'), replies: sum('replies'), calls: hasStageDates ? sum('calls') : null, to_check: sum('to_check') },
     campaigns: campaigns.map(({ leads: _, ...c }) => c), quiet: quiet.map((c) => c.label), leads, due, missing,
+    // null = campaign.gershon.ai could not be read, which is not the same as nothing sent
+    linkedin: linkedin && linkedinWeek(linkedin, w.start, w.end, { names, now }),
   };
 }
 
@@ -97,6 +100,7 @@ export function reportEmail(r, appUrl) {
   if (r.due != null) notes.push(`${plural(r.due, 'open deal')} due for a follow-up in GC Pipeline.`);
   if (r.quiet.length) notes.push(`No activity for more than ${QUIET_DAYS} days: ${r.quiet.join(', ')}.`);
   if (r.missing.length) notes.push(`Could not read ${r.missing.join(', ')} in Streak, so these numbers are incomplete.`);
+  if (!r.linkedin) notes.push('Could not read campaign.gershon.ai, so the LinkedIn campaigns are missing.');
   if (r.late_days > 0) notes.push(`Built ${plural(r.late_days, 'day')} after the week ended, so emails and replies can be undercounted.`);
 
   const td = 'padding:8px 6px;border-bottom:1px solid #e5e7eb;';
@@ -105,10 +109,15 @@ export function reportEmail(r, appUrl) {
   const rows = r.campaigns.map((c) => `<tr><td style="${td}">${esc(c.label)}</td><td style="${num}"><b>${c.new}</b>${c.target ? ` / ${c.target}` : ''}</td><td style="${num}">${c.new_before}</td><td style="${num}">${c.emailed}</td><td style="${num}">${c.replies}</td><td style="${num}">${n0(c.calls)}</td></tr>`).join('');
   const shown = r.leads.slice(0, MAX_LEADS), more = r.leads.length - shown.length;
   const leads = shown.map((l) => `<tr><td style="${td}"><a href="${streakUrl(l.key)}" style="color:#1d4ed8">${esc(l.name)}</a></td><td style="${td}">${KIND[l.kind]}</td><td style="${td}">${esc(l.campaign)}</td></tr>`).join('');
+  const li = (r.linkedin && r.linkedin.campaigns) || [];
+  const liRows = li.map((c) => `<tr><td style="${td}">${esc(c.label)}</td><td style="${num}">${c.invites}</td><td style="${num}">${c.accepted}</td><td style="${num}">${c.messages}</td><td style="${num}">${c.replies}</td></tr>`).join('');
+  const liHtml = !r.linkedin ? '' : `<h2 style="font-size:16px;margin:20px 0 4px">LinkedIn campaigns</h2>
+${li.length ? `<table cellpadding="0" cellspacing="0" style="border-collapse:collapse;width:100%;font-size:14px"><tr><th style="${th}left">Campaign</th><th style="${th}right">Invited</th><th style="${th}right">Accepted</th><th style="${th}right">Messages</th><th style="${th}right">Replies</th></tr>${liRows}</table><p style="margin:8px 0 0;color:#4b5563">People on LinkedIn, counted apart from the companies above.</p>` : '<p style="margin:0">Nothing sent this week.</p>'}`;
   const html = `<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.5;color:#1d1d1f;background-color:#ffffff;max-width:680px">
 <h1 style="font-size:20px;margin:0 0 4px">Campaigns, ${esc(r.range)}</h1>
 <p style="margin:0 0 16px">${esc(headline)}</p>
 <table cellpadding="0" cellspacing="0" style="border-collapse:collapse;width:100%;font-size:14px"><tr><th style="${th}left">Campaign</th><th style="${th}right">New / target</th><th style="${th}right">Week before</th><th style="${th}right">Emailed</th><th style="${th}right">Replies</th><th style="${th}right">Calls</th></tr>${rows}</table>
+${liHtml}
 <h2 style="font-size:16px;margin:20px 0 4px">Who answered</h2>
 ${leads ? `<table cellpadding="0" cellspacing="0" style="border-collapse:collapse;width:100%;font-size:14px">${leads}</table>${more > 0 ? `<p style="margin:8px 0 0">And ${more} more in the app.</p>` : ''}` : '<p style="margin:0">Nobody this week.</p>'}
 ${notes.map((x) => `<p style="margin:12px 0 0">${esc(x)}</p>`).join('')}
@@ -116,6 +125,7 @@ ${notes.map((x) => `<p style="margin:12px 0 0">${esc(x)}</p>`).join('')}
 </div>`;
   const text = [`Campaigns, ${r.range}`, headline, '',
     ...r.campaigns.map((c) => `${c.label}: ${c.new}${c.target ? '/' + c.target : ''} new (${c.new_before} the week before), ${c.emailed} emailed, ${plural(c.replies, 'reply', 'replies')}, ${n0(c.calls)} calls`),
+    ...(r.linkedin ? ['', 'LinkedIn campaigns (people):', ...(li.length ? li.map((c) => `${c.label}: ${c.invites} invited, ${c.accepted} accepted, ${plural(c.messages, 'message')}, ${plural(c.replies, 'reply', 'replies')}`) : ['Nothing sent this week.'])] : []),
     '', 'Who answered:', ...(shown.length ? shown.map((l) => `- ${l.name}, ${KIND[l.kind].toLowerCase()}, ${l.campaign}: ${streakUrl(l.key)}`) : ['Nobody this week.']),
     ...(more > 0 ? [`And ${more} more in the app.`] : []), '', ...notes, link].join('\n');
   return { subject, html, text };
@@ -130,7 +140,8 @@ const write = (env, k, v) => env.DB.prepare('INSERT INTO settings (k,v) VALUES (
 
 async function build(env, { cache, due, now }) {
   const previous = await read(env, 'report:' + addDays(lastWeek(now).start, -7));
-  return buildReport({ rows: cache.rows, missing: cache.missing || [], overrides: await read(env, 'campaign_overrides', {}), meta: await read(env, 'campaign_meta', {}), previous, due, now });
+  const linkedin = await fetchLinkedin(env).catch(() => null);
+  return buildReport({ linkedin, names: await campaignNames(env), rows: cache.rows, missing: cache.missing || [], overrides: await read(env, 'campaign_overrides', {}), meta: await read(env, 'campaign_meta', {}), previous, due, now });
 }
 
 // Monday job. The report is stored with its ready-made email, so it can still be sent if this Worker has no Resend key.

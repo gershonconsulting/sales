@@ -1,5 +1,5 @@
 # STATUS — sales.gershon.ai (Sales by Gershon.AI)
-Last updated: 2026-12-25 · v1.7.1
+Last updated: 2026-12-25 · v1.8.0
 
 Deploy: push to `main` → Cloudflare Workers Builds (Worker `sales-gershon`). Details: HANDOFF.txt.
 
@@ -20,7 +20,10 @@ Deploy: push to `main` → Cloudflare Workers Builds (Worker `sales-gershon`). D
 - ✅ v1.6.0 Botdog: API key box in Settings + daily status of every Botdog campaign (invited / accepted / replies, never-started campaigns in red)
 - ✅ v1.6.1 Campaigns are written name first, code in brackets on every page: E2 Visa (CC01), FDA Registration (CC12), Harvey (H01)… Never show a bare code: use `campaignLabel` (src/claude-campaigns.js)
 
+- ✅ v1.8.0 LinkedIn campaigns from campaign.gershon.ai (and Botdog campaigns it copies) on the Overview, in the campaign count and in the weekly report. Code src/linkedin.js. Same number in both = one campaign; a CCxx in the name = the Streak campaign, not counted twice. People, so never added to the company totals
+
 ## Open ❌
+- ❌ v1.8.0 link: after deploy, apply sql/campaign_sales_campaigns.sql on Supabase "radar" and insert D1 `campaign_link_sha256` in private.sales_links (needs Olivier's OK)
 - ❌ Botdog API key to be pasted in Settings by Olivier
 - ❌ v1.4.2 Settings page held for Olivier's OK (API key = secrets rule); then Olivier pastes the Streak key once.
 - ❌ RADAR_FUNNEL_TOKEN worker secret (Radar part of the Funnel page)
@@ -29,4 +32,4 @@ Deploy: push to `main` → Cloudflare Workers Builds (Worker `sales-gershon`). D
 - ❌ v2: Gmail replies → Streak notes; real next-step dates
 
 ## Tests
-`npm test` (version, funnel, harvey, overview, campaigns, settings)
+`npm test` (version, funnel, harvey, overview, campaigns, report, linkedin, settings, botdog)

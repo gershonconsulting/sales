@@ -4,6 +4,7 @@ import { harveyMachine, harveyUser } from './harvey.js';
 import { buildOverview } from './campaigns.js';
 import { campaignsApi, refreshCampaigns, campaignNames, labelOverview, labelFunnel } from './claude-campaigns.js';
 import { runReport, reportApi, isReportTime } from './report.js';
+import { buildLinkedin, fetchLinkedin } from './linkedin.js';
 import { withKeys, settingsView, saveStreakKey, removeStreakKey } from './settings.js';
 import { botdogView, saveBotdogKey, removeBotdogKey, syncBotdog } from './botdog.js';
 const MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
@@ -252,7 +253,10 @@ async function overview(env, refresh) {
     harvey = { stats: h.stats, activity: h.activity, last_sync: h.last_sync };
   } catch (e) { warnings.push('Harvey: ' + (e.message || e)); }
   try { const f = JSON.parse((await getSetting(env, 'funnel_cache')) || 'null'); if (f) radar = Object.fromEntries(f.steps.map((s) => [s.id, s.n])); } catch (e) { /* no funnel cache yet */ }
+  let linkedin = null;
+  try { linkedin = buildLinkedin(await fetchLinkedin(env), { names: await campaignNames(env) }); } catch (e) { warnings.push('campaign.gershon.ai: ' + (e.message || e)); }
   const out = buildOverview({ campaignDef, campaignBoxes, pipelineDef, gcBoxes, clientDef, clientBoxes, harvey, radar });
+  out.linkedin = linkedin;
   out.warnings = warnings;
   await setSetting(env, 'overview_cache', JSON.stringify(out));
   return out;
