@@ -6,7 +6,7 @@
 <title>Sales by Gershon.AI</title>
 <meta name="theme-color" content="#FE1B04">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23FE1B04'/%3E%3Cpath d='M14 44l12-12 8 8 16-18' fill='none' stroke='%23fff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="/unified-theme.css?v=1.7.0">
+<link rel="stylesheet" href="/unified-theme.css?v=1.8.0">
 <style>
 .hv-kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
 .hv-k{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:12px}
@@ -47,7 +47,7 @@
 .vcard.green b{color:#15803d}.vcard.orange b{color:#c2410c}.vcard.red b{color:#d11200}.vcard .vs{font-size:13px;color:#374151}
 .jrow{display:grid;grid-template-columns:minmax(140px,230px) 1fr 60px 120px;gap:10px;align-items:center;margin:7px 0}
 #rpKpis{margin-bottom:12px}
-@media (max-width:860px){#rpTable td[data-l]{display:flex;justify-content:space-between}#rpTable td[data-l]::before{content:attr(data-l);color:#6b7280}#rpTable td::after,#rpLeads td::after{content:none!important}}
+@media (max-width:860px){:is(#rpTable,#rpLi,#ovLi) td[data-l]{display:flex;justify-content:space-between}:is(#rpTable,#rpLi,#ovLi) td[data-l]::before{content:attr(data-l);color:#6b7280}:is(#rpTable,#rpLeads,#rpLi,#ovLi) td::after{content:none!important}}
 </style>
 </head>
 <body>
@@ -104,6 +104,7 @@
     <div class="vgrid" id="ovVerdict"></div>
     <div class="card"><b>From first contact to signed client</b><div class="muted" style="font-size:12px">All campaigns together. Each bar is how many companies reached that step; the % is how many made it from the step before.</div><div id="ovJourney" style="margin-top:10px"></div></div>
     <div class="card"><div class="row"><b>Campaign health</b><span class="sp"></span><span class="legend" style="margin:0"><span><span class="dot green"></span> activity in the last 3 days</span><span><span class="dot orange"></span> more than 3 days</span><span><span class="dot red"></span> more than 6 days</span></span></div><div class="hgrid" id="ovHealth" style="margin-top:10px"></div></div>
+    <div class="card wrap" id="ovLiCard" hidden><div class="row" style="padding:14px 12px 0"><b>LinkedIn campaigns</b><span class="sp"></span><a href="https://campaign.gershon.ai" target="_blank" rel="noopener">Open Campaign</a></div><div class="muted" style="font-size:12px;padding:0 12px">From campaign.gershon.ai, including campaigns still running in Botdog. These are people, not companies, so they are not added to the totals above.</div><table id="ovLi" style="margin-top:8px"></table></div>
     <div class="card"><b>Results by campaign</b><div class="muted" style="font-size:12px">Companies contacted per campaign, split by whether they answered. Click a row to open the campaign.</div><div id="ovStack" style="margin-top:8px"></div><div class="legend"><span><i style="background:#16a34a"></i>answered (replied, call, pitched)</span><span><i style="background:#FE1B04"></i>no answer yet</span></div></div>
     <div class="card"><div class="row"><b>New leads per day — last 14 days</b><span class="sp"></span><span class="muted" id="ovTarget"></span></div><div class="bars tall" id="ovBars"></div><div class="dlab" id="ovDays"></div><div class="legend"><span><i style="background:#16a34a"></i>target met</span><span><i style="background:#f59e0b"></i>at least half the target</span><span><i style="background:#FE1B04"></i>under half</span><span><i style="border-top:2px dashed #111827;height:0;opacity:.5"></i>target</span></div></div>
     <div class="card"><b>Open deals by stage (GC Pipeline)</b><div id="ovPipe" style="margin-top:8px"></div><div class="legend"><span><i style="background:#f59e0b"></i>early (lead → pitched)</span><span><i style="background:#16a34a"></i>proposal sent / nurturing</span><span><i style="background:#FE1B04"></i>negotiating / closing — act now</span></div></div>
@@ -145,6 +146,7 @@
     <div class="card"><div class="row"><b id="rpHead" style="font-size:18px"></b><span class="sp"></span><select id="rpWeek" aria-label="Week"></select></div><div id="rpLine" style="margin-top:6px"></div><div class="muted" id="rpNote" style="margin-top:6px"></div></div>
     <div class="hv-kpis" id="rpKpis"></div>
     <div class="card wrap"><table id="rpTable"></table></div>
+    <div class="card wrap" id="rpLiCard" hidden><b style="display:block;padding:14px 12px 10px">LinkedIn campaigns <span class="muted" style="font-weight:400">(people, counted apart from the companies above)</span></b><table id="rpLi"></table></div>
     <div class="card wrap"><b style="display:block;padding:14px 12px 10px">Who answered</b><table id="rpLeads"></table></div>
     <div class="muted" style="margin:4px 2px 16px">Weeks run Monday to Sunday, New York time. The report is prepared and emailed every Monday at 7 AM New York time. "Emailed" counts each company once. "To check" means an email came back on a company still in "Contacted", which is often an automatic reply.</div>
   </section>
@@ -189,7 +191,7 @@
 </div>
 </div>
 <script>
-const APP_VERSION='v1.7.0';
+const APP_VERSION='v1.8.0';
 const $=s=>document.querySelector(s);
 document.querySelectorAll('.appver').forEach(e=>e.textContent=APP_VERSION);
 const TITLES={overview:'Overview',camps:'Campaigns',camp:'Campaign',report:'Weekly report',harvey:'Harvey (H01)',chat:'Chat',due:'Due follow-ups',drafts:'Drafts',funnel:'Funnel',pipe:'Pipeline',settings:'Settings'};
@@ -276,19 +278,26 @@ async function loadOverview(refresh){
   $('#ovWarn').textContent=(o.warnings||[]).join(' · ');
   const k=o.kpis,C=o.campaigns.map(r=>({...r,health:OVH(r.stale_days)}));
   const cnt=h=>C.filter(r=>r.health===h).length;
-  $('#ovHead').innerHTML=`${C.length} campaigns · <span class="dot green"></span> ${cnt('green')} · <span class="dot orange"></span> ${cnt('orange')} · <span class="dot red"></span> ${cnt('red')}`;
+  // LinkedIn campaigns (campaign.gershon.ai). One that also has a row above (same code) is not counted twice.
+  const LI=(o.linkedin&&o.linkedin.campaigns)||[],codes=new Set(C.map(r=>r.code)),L2=LI.filter(r=>r.state==='running'&&!codes.has(r.code));
+  // "Botdog" in Streak = contacts who accepted in these LinkedIn campaigns, so it is not one more campaign.
+  const C2=L2.length?C.filter(r=>r.code!=='Botdog'):C,all=h=>[...C2,...L2].filter(r=>r.health===h).length,nAll=C2.length+L2.length;
+  const LS=r=>r.state==='finished'?'finished':r.state==='paused'?'paused':r.state==='scheduled'?'starts '+new Date(r.starts_at).toLocaleDateString('en-US',{month:'short',day:'numeric'}):r.idle_days==null&&r.health==='green'?'just started':OVL(r.idle_days);
+  $('#ovLiCard').hidden=!LI.length;
+  $('#ovLi').innerHTML='<tr><th>Campaign</th><th>Invited</th><th>Accepted</th><th>Messages</th><th>Replies</th><th>Waiting</th></tr>'+LI.map(r=>`<tr><td><span class="dot ${r.health}"${r.health==='none'?' style="background:#d1d5db"':''}></span> <b>${esc(r.label)}</b> <span class="st ${r.health}">${esc(LS(r))}</span></td><td data-l="Invited">${fmt(r.invites)}</td><td data-l="Accepted"><span>${fmt(r.accepted)}${r.invites?` <span class="muted">${Math.round(100*r.accepted/r.invites)}%</span>`:''}</span></td><td data-l="Messages">${fmt(r.messages)}</td><td data-l="Replies"><b>${fmt(r.replies)}</b></td><td data-l="Waiting">${r.waiting?fmt(r.waiting):'0'}</td></tr>`).join('');
+  $('#ovHead').innerHTML=`${nAll} campaigns · <span class="dot green"></span> ${all('green')} · <span class="dot orange"></span> ${all('orange')} · <span class="dot red"></span> ${all('red')}`;
   // 1. Verdict: four traffic-light cards that say in words how things are going
   const V=(col,title,big,sub)=>`<div class="vcard ${col}"><div class="vt">${esc(title)}</div><b>${big}</b><div class="vs">${sub}</div></div>`;
   const lp=k.target_7d?Math.round(100*k.new_leads_7d/k.target_7d):0;
   const leadC=k.new_leads_7d>=k.target_7d?'green':k.new_leads_7d>=k.target_7d/2?'orange':'red';
   const rr=k.response_rate,rrC=rr==null?'red':rr>=5?'green':rr>=1?'orange':'red';
   const dealC=k.hot>0?'green':k.proposal_plus>0?'orange':'red';
-  const runC=cnt('red')===0?'green':cnt('green')>=cnt('red')?'orange':'red';
+  const runC=all('red')===0?'green':all('green')>=all('red')?'orange':'red';
   $('#ovVerdict').innerHTML=
     V(leadC,'New leads this week',fmt(k.new_leads_7d)+' <span style="font-size:15px;color:#6b7280;font-weight:400">/ '+k.target_7d+'</span>',`${lp}% of the weekly target · ${leadC==='green'?'on track':leadC==='orange'?'behind — push volume':'far behind — needs you'}`)+
     V(rrC,'Reply rate',rr==null?'—':rr+'%',`${fmt(k.responded)} answered out of ${fmt(k.contacted)} contacted · ${rrC==='green'?'good':rrC==='orange'?'low — check the message':'very low'}`)+
     V(dealC,'Deals moving',fmt(k.hot)+' <span style="font-size:15px;color:#6b7280;font-weight:400">hot</span>',`${fmt(k.proposal_plus)} with a proposal · ${fmt(k.open_deals)} open deals · ${fmt(k.clients_active)} active clients`)+
-    V(runC,'Campaigns running',cnt('green')+' <span style="font-size:15px;color:#6b7280;font-weight:400">of '+C.length+' active</span>',`${cnt('orange')} slowing down · ${cnt('red')} stopped (6+ days idle)`);
+    V(runC,'Campaigns running',all('green')+' <span style="font-size:15px;color:#6b7280;font-weight:400">of '+nAll+' active</span>',`${L2.length?L2.length+' LinkedIn campaigns included · ':''}${all('orange')} slowing down · ${all('red')} stopped (6+ days idle)`);
   // 2. Journey: one funnel for all campaigns
   const steps=[['Contacted',k.contacted,'companies reached'],['Answered',k.responded,'replied, call or pitched'],['Call / meeting',k.calls,'call booked or held'],['Open deal',k.open_deals,'in GC Pipeline'],['Proposal sent',k.proposal_plus,'proposal or later'],['Negotiating / closing',k.hot,'closest to signing'],['Active client',k.clients_active,'in GC Clients']];
   const jt=Math.max(1,k.contacted||0),jc=i=>i<2?'#f59e0b':'#16a34a';
@@ -398,6 +407,9 @@ async function loadReport(week){
   if(r.due!=null)w.push(`${r.due} open deal${r.due===1?' is':'s are'} due for a follow-up.`);
   if(r.quiet.length)w.push('No activity for more than 30 days: '+r.quiet.join(', ')+'.');
   if(r.missing.length)w.push('Could not read '+r.missing.join(', ')+' in Streak, so these numbers are incomplete.');
+  if(r.linkedin===null)w.push('Could not read campaign.gershon.ai, so the LinkedIn campaigns are missing.');
+  $('#rpLiCard').hidden=!r.linkedin;
+  if(r.linkedin)$('#rpLi').innerHTML=r.linkedin.campaigns.length?'<tr><th>Campaign</th><th>Invited</th><th>Accepted</th><th>Messages</th><th>Replies</th></tr>'+r.linkedin.campaigns.map(c=>`<tr><td><b>${esc(c.label)}</b></td><td data-l="Invited">${c.invites}</td><td data-l="Accepted">${c.accepted}</td><td data-l="Messages">${c.messages}</td><td data-l="Replies">${c.replies}</td></tr>`).join(''):'<tr></tr><tr><td class="muted">Nothing sent this week.</td></tr>';
   $('#rpNote').textContent=w.join(' ');
   $('#rpKpis').innerHTML=[[T.new,'New companies'],[T.emailed,'Companies emailed'],[T.replies,'Replies'],[T.calls,'Calls booked'],[T.to_check,'Emails back to check']].map(([n,l])=>`<div class="hv-k"><b>${na(n)}</b><span>${l}</span></div>`).join('');
   $('#rpTable').innerHTML='<tr><th>Campaign</th><th>New / target</th><th>Week before</th><th>Emailed</th><th>Replies</th><th>Calls</th><th>Reply rate to date</th></tr>'+r.campaigns.map(c=>`<tr class="lead" style="cursor:pointer" onclick="show('camp-${c.code}')"><td><span class="dot ${c.health}"></span> <b>${esc(c.label)}</b></td><td data-l="New / target"><span><b>${c.new}</b>${c.target?' / '+c.target:''}</span></td><td data-l="Week before">${c.new_before}</td><td data-l="Emailed">${c.emailed}</td><td data-l="Replies">${c.replies}</td><td data-l="Calls">${na(c.calls)}</td><td data-l="Reply rate to date">${c.to_date.reply_rate==null?'—':c.to_date.reply_rate+'%'}</td></tr>`).join('');
