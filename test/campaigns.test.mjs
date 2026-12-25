@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { extractLeads, summarize, classify, health } from '../src/claude-campaigns.js';
+import { extractLeads, summarize, classify, health, campaignLabel, labelOverview, labelFunnel } from '../src/claude-campaigns.js';
 
 const now = Date.parse('2026-11-20T12:00:00Z');
 const D = 86400000;
@@ -48,7 +48,16 @@ for (const c of s.campaigns) for (let i = 1; i < c.steps.length; i++) assert.ok(
 // 'auto' override hides an out-of-office from to-check
 assert.equal(classify({ pipe: 'campaigns', stage: '5001', last_in: 1 }, 'auto').toCheck, false);
 assert.equal(classify({ pipe: 'campaigns', stage: '5001', last_in: 1 }, 'auto').real, false);
-assert.equal(cc01.name, 'E2 New Companies', 'real name after the code');
+assert.equal(cc01.label, 'E2 Visa (CC01)', 'name first, code in brackets');
+assert.equal(summarize(rows, { meta: { CC01: { name: 'Renamed' } }, now }).campaigns[0].label, 'Renamed (CC01)', 'edited name wins');
+assert.equal(campaignLabel('CC12'), 'FDA Registration (CC12)');
+assert.equal(campaignLabel('H01'), 'Harvey (H01)');
+assert.equal(campaignLabel('CC99'), 'Unnamed campaign (CC99)', 'never a bare code');
+assert.equal(campaignLabel('CES 2026'), 'CES 2026', 'other origins unchanged');
+const names = { CC01: 'Renamed' };
+assert.deepEqual(labelOverview({ campaigns: [{ code: 'CC01', label: 'old' }, { code: 'Botdog', label: 'Botdog · LinkedIn (Radar)' }] }, names).campaigns.map((r) => r.label), ['Renamed (CC01)', 'Botdog · LinkedIn (Radar)'], 'cached overview gets the current name');
+const lf = labelFunnel({ by_source: [{ origin: 'CC01' }], radar_deals: [{ origin: 'Friend' }], clients: [{ origin: 'CC01' }], clients_by_source: [{ origin: 'No source set' }] }, names);
+assert.deepEqual([lf.by_source, lf.radar_deals, lf.clients, lf.clients_by_source].map((l) => l[0].label), ['Renamed (CC01)', 'Friend', 'Renamed (CC01)', 'No source set']);
 assert.equal(cc01.health, 'green', 'activity yesterday = green');
 assert.equal(cc01.outcome.no_reply + cc01.outcome.to_check + cc01.outcome.replied, cc01.reached, 'outcome split adds up');
 assert.equal(health(now - 3 * D, now).health, 'green');

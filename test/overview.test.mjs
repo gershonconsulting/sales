@@ -20,5 +20,6 @@ eq(by.CC02.stale_days, 30, 'CC02 stale');
 eq([by.H01.contacted, by.H01.responded, by.H01.src, by.H01.waiting_approval], [12, 3, 'Harvey', 4], 'Harvey merged');
 eq([o.kpis.open_deals, o.kpis.proposal_plus, o.kpis.hot, o.kpis.clients_active, o.kpis.radar_pushed], [3, 2, 1, 1, 99], 'kpis');
 eq([o.kpis.new_leads_7d, o.kpis.target_7d], [8, 70], 'new leads 7d = 3 GC Campaigns + 5 Harvey');
+eq([by.CC01.label, by.H01.label], ['E2 Visa (CC01)', 'Harvey (H01)'], 'name first, code in brackets');
 eq(o.daily.length, 14, '14 days');
 console.log('ok: overview (' + o.campaigns.length + ' campaigns)');

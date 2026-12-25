@@ -2,7 +2,8 @@
 import { buildFunnel } from './funnel.js';
 import { harveyMachine, harveyUser } from './harvey.js';
 import { buildOverview } from './campaigns.js';
-import { campaignsApi, refreshCampaigns } from './claude-campaigns.js';
+import { campaignsApi, refreshCampaigns, campaignNames, labelOverview, labelFunnel } from './claude-campaigns.js';
+import { runReport, reportApi, isReportTime } from './report.js';
 import { withKeys, settingsView, saveStreakKey, removeStreakKey } from './settings.js';
 import { botdogView, saveBotdogKey, removeBotdogKey, syncBotdog } from './botdog.js';
 const MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
@@ -17,7 +18,6 @@ const hex = (buf) => [...new Uint8Array(buf)].map((x) => x.toString(16).padStart
 const rand = () => hex(crypto.getRandomValues(new Uint8Array(24)));
 const b64 = (s) => { let bin = ''; for (const c of enc.encode(s)) bin += String.fromCharCode(c); return btoa(bin); };
 const b64url = (s) => b64(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 export default {
   async fetch(req, env, ctx) {
@@ -63,8 +63,9 @@ export default {
       }
       if (p === '/api/pipeline') return json(await pipeline(env));
       if (p === '/api/sync' && post) return json(await syncStreak(env));
-      if (p === '/api/overview') return json(await overview(env, url.searchParams.has('refresh')));
-      if (p === '/api/funnel') return json(await funnel(env, url.searchParams.has('refresh')));
+      if (p === '/api/report') return json(await reportApi(url, env, streak, () => dueCount(env)));
+      if (p === '/api/overview') return json(labelOverview(await overview(env, url.searchParams.has('refresh')), await campaignNames(env)));
+      if (p === '/api/funnel') return json(labelFunnel(await funnel(env, url.searchParams.has('refresh')), await campaignNames(env)));
       if (p === '/api/chat' && post) {
         const b = await req.json();
         return json({ reply: await chat(env, b.message || '', b.history || []) });
@@ -91,7 +92,8 @@ export default {
     env = await withKeys(env);
     if (event.cron === '0 6 * * *') ctx.waitUntil(syncBotdog(env).catch(() => null));
     if (event.cron === '0 6 * * *') ctx.waitUntil(syncStreak(env).then(() => funnel(env, true)).then(() => overview(env, true)).then(() => refreshCampaigns(env, streak)));
-    if (event.cron === '0 10 * * 1') ctx.waitUntil(syncStreak(env).then(() => weekly(env)));
+    // two Monday crons cover summer and winter time; only the one that lands on 7 AM New York runs
+    if (event.cron !== '0 6 * * *' && isReportTime(event.scheduledTime)) ctx.waitUntil(monday(env));
   },
 };
 
@@ -401,7 +403,13 @@ async function gmailSend(env, to, subject, body) {
   if (!r.ok) throw new Error('Gmail send failed: ' + (await r.text()).slice(0, 200));
 }
 
-/* ---------------- Monday: drafts for every due deal + digest ---------------- */
+/* ---------------- Monday: campaign report, then drafts for every due deal ---------------- */
+const dueCount = async (env) => (await pipeline(env)).filter((d) => d.due).length;
+async function monday(env) {
+  await syncStreak(env).catch(() => null); // the report still goes out on the last good sync
+  await runReport(env, { streak, due: await dueCount(env) });
+  await weekly(env);
+}
 async function weekly(env) {
   const due = (await pipeline(env)).filter((d) => d.due).sort((a, b) => a.next - b.next);
   const { results: pend } = await env.DB.prepare("SELECT box_key FROM drafts WHERE status IN ('pending','linkedin_queue')").all();
@@ -412,13 +420,5 @@ async function weekly(env) {
     if (has.has(d.key)) continue;
     try { await makeDraft(env, d.key, 'email'); made++; } catch (e) { /* skip */ }
   }
-  const rows = due.map((d) => `<tr><td style="padding:4px 8px">${esc(d.name)}</td><td style="padding:4px 8px">${esc(d.stage_name)}</td><td style="padding:4px 8px">${esc(d.owner || '—')}</td><td style="padding:4px 8px;text-align:right">${d.days_silent ?? '?'}</td></tr>`).join('');
-  const date = new Date().toISOString().slice(0, 10);
-  const html = `<div style="font-family:Arial,sans-serif;font-size:14px"><h2>GC Sales — follow-ups due (${date})</h2><p><b>${due.length}</b> deals are due for a touch. <b>${made}</b> new email drafts are waiting for approval at <a href="${env.APP_URL}">${env.APP_URL}</a>.</p><table style="border-collapse:collapse" border="1"><tr><th>Deal</th><th>Stage</th><th>Owner</th><th>Days silent</th></tr>${rows}</table></div>`;
-  let emailed = false;
-  if (env.RESEND_API_KEY) {
-    const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ from: env.DIGEST_FROM, to: [env.DIGEST_TO], subject: `[GC Sales] ${due.length} follow-ups due — ${date}`, html }) });
-    emailed = r.ok;
-  }
-  return { due: due.length, drafts: made, emailed };
+  return { due: due.length, drafts: made };
 }

@@ -100,7 +100,7 @@ DONE ✅
 ✅ Chat over the pipeline; "DRAFT: <deal> | email|linkedin" lines become buttons
 ✅ Per-deal drafts (email or LinkedIn), editable; approve → Gmail send → touch logged + Streak box comment
 ✅ LinkedIn drafts → "queued for Charles" → Mark sent → logged
-✅ Monday 10:00 UTC: sync + up to 30 drafts for due deals + digest email
+✅ Monday 7:00 New York (v1.7.0, crons 11:00 and 12:00 UTC MON, the one that is 7 AM runs): sync + weekly campaign report (stored, emailed) + up to 30 drafts for due deals
 
 PENDING ❌
 ❌ CP-sales-001 (Charles): Worker secrets (STREAK_API_KEY, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, RESEND_API_KEY optional), reconnect Git in Cloudflare (Settings → Builds), cron MON fix, Connect Gmail, first sync
@@ -113,7 +113,7 @@ PENDING ❌
 ❌ Add to gershon.ai hub page + Live Sites Inventory
 
 KNOWN BUGS / NOTES
-- Cron "0 10 * * 1" shows as Sunday in Cloudflare (CP-sales-001 step 6).
+- Cloudflare cron day 1 = Sunday, so the weekly cron uses MON (fixed in v1.7.0).
 - Dark mode intentionally dropped in v1.1.0 (unified Gershon look is light, like Radar/Pulse/Task).
 
 NEXT ACTION

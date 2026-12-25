@@ -2,6 +2,7 @@
 // Sources: Streak GC Campaigns (campaign contacts, Origin = campaign code), Streak GC Pipeline (deals),
 // Streak GC Clients (signed), Harvey H01 (D1 snapshot) and Radar (cached funnel).
 import { originMap, STAGE_ORDER, STAGE_NAMES, CLIENT_STAGES } from './funnel.js';
+import { campaignLabel } from './claude-campaigns.js';
 
 export const CAMPAIGN_STAGES = { '5001': 'Contacted', '5002': 'Responded', '5003': 'Call scheduled', '5004': 'Pitched', '5006': 'Recycled' };
 const RESPONDED = new Set(['5002', '5003', '5004']);
@@ -11,13 +12,8 @@ const ACTIVE_CLIENT = new Set(['5009', '5004']);
 export const DAILY_TARGET = 10; // objective: 10 new leads per day
 const DAY = 86400000;
 
-// Display name for a campaign code
-export function campaignLabel(code) {
-  if (/^CC\d+$/i.test(code)) return code.toUpperCase() + ' · Claude outreach';
-  if (/^H\d+$/i.test(code)) return code.toUpperCase() + ' · Harvey cold email';
-  if (code === 'Botdog') return 'Botdog · LinkedIn (Radar)';
-  return code;
-}
+// Display name of a row: "E2 Visa (CC01)" for campaign codes, plain text for the other origins
+const rowLabel = (code) => (code === 'Botdog' ? 'Botdog · LinkedIn (Radar)' : campaignLabel(code));
 // campaign codes first (CC01, CC02…, H01, Botdog), then the rest by size
 const rank = (code) => (/^CC\d+$/i.test(code) ? 0 : /^H\d+$/i.test(code) ? 1 : code === 'Botdog' ? 2 : 3);
 
@@ -29,7 +25,7 @@ export function buildOverview({ campaignDef, campaignBoxes, pipelineDef, gcBoxes
   const originOf = (map, b) => (map.key && map.names[String((b.fields || {})[map.key] || '')]) || '';
 
   const rows = {};
-  const row = (code) => (rows[code] ||= { code, label: campaignLabel(code), contacted: 0, responded: 0, calls: 0, pitched: 0, recycled: 0, new7: 0, last: 0, deals: 0, proposal: 0, hot: 0, clients: 0, active_clients: 0, src: 'Streak' });
+  const row = (code) => (rows[code] ||= { code, label: rowLabel(code), contacted: 0, responded: 0, calls: 0, pitched: 0, recycled: 0, new7: 0, last: 0, deals: 0, proposal: 0, hot: 0, clients: 0, active_clients: 0, src: 'Streak' });
 
   // GC Campaigns: every box is a contacted company; stage says how far it went
   const days = [];
