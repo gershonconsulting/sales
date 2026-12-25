@@ -1,5 +1,5 @@
 # STATUS — sales.gershon.ai (Sales by Gershon.AI)
-Last updated: 2026-12-24 · v1.7.0
+Last updated: 2026-12-25 · v1.7.1
 
 Deploy: push to `main` → Cloudflare Workers Builds (Worker `sales-gershon`). Details: HANDOFF.txt.
 
@@ -8,6 +8,7 @@ Deploy: push to `main` → Cloudflare Workers Builds (Worker `sales-gershon`). D
 - ✅ Funnel page (Radar → Botdog → Streak → GC Clients)
 - ✅ Harvey H01 campaign page
 - ✅ v1.7.0 Weekly report page (all campaigns, one report) + Monday 7 AM New York email; replaces the Monday digest email. Stored in D1 `settings.report:<Monday>`; emailed by the Worker if `RESEND_API_KEY` is set, otherwise `emailed_at` stays null for the Claude scheduled task to send
+- ✅ v1.7.1 Overview: Call / meeting = Call Scheduled or any later stage in GC Campaigns + GC Pipeline, each company once (was: only boxes sitting in Call Scheduled); shown after Open deal
 - ✅ v1.4.0 Overview page (all campaigns on one page)
 - ✅ v1.4.1 Claude campaigns: "All campaigns" overview + one page per code (CC01, CC02, …) with its own funnel and dashboard
 - ✅ v1.4.2 Settings page (sidebar → Account → Settings, or /#settings): paste the Streak API key, checked with Streak (`/v1/users/me`), saved in D1 `settings.streak_api_key`, pipeline syncs at once. Key saved here wins over the Cloudflare `STREAK_API_KEY` variable; only the last 4 characters are ever shown.
