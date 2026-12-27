@@ -28,6 +28,9 @@ const r = buildReport({ rows: [], now, linkedin: data });
 const m = reportEmail(r, 'https://s');
 assert.ok(m.html.includes('Radar Prospects &lt;new&gt;') && m.text.includes('8 invited'));
 assert.ok(reportEmail(buildReport({ rows: [], now }), 'https://s').text.includes('Could not read campaign.gershon.ai'));
+// a campaign that moved: paused in Botdog, running in Campaign, totals kept
+const moved = buildLinkedin({ ...data, campaigns: data.campaigns.map((x) => (x.id === 'b26' ? { ...x, status: 'paused' } : x)) }, { now }).campaigns.find((x) => x.label.startsWith('26'));
+assert.deepEqual([moved.state, moved.invites], ['running', 500]);
 // the key is made once, sent only to the campaign database, and only its hash is meant to be copied
 const store = new Map();
 const env = { RADAR_URL: 'https://r', RADAR_ANON: 'a', DB: { prepare: (sql) => { let a; const q = { bind: (...x) => { a = x; return q; }, first: async () => (store.has(a[0]) ? { v: store.get(a[0]) } : null), run: async () => { if (!(/DO NOTHING/.test(sql) && store.has(a[0]))) store.set(a[0], a[1]); } }; return q; } } };
