@@ -48,7 +48,8 @@ begin
       coalesce((h.stats->>'invites')::int, 0), coalesce((h.stats->>'accepted')::int, 0),
       coalesce((h.stats->>'messages')::int, 0), coalesce((h.stats->>'replies')::int, 0), t.last_day
       from history_campaigns h left join tot t on t.c = h.id
-      where h.workspace_id = ws and h.status = 'running'
+      -- paused and finished ones too: a campaign that moved to Campaign is stopped in Botdog and keeps its totals there
+      where h.workspace_id = ws and h.status <> 'archived'
   )
   select jsonb_build_object('generated_at', now(),
     'campaigns', coalesce((select jsonb_agg(to_jsonb(z) order by z.name) from camps z), '[]'::jsonb),
