@@ -142,6 +142,39 @@ async function loadAll(env) {
   return { companies, prospects, emails, threads, crm, acts };
 }
 
+// Harvey -> campaign lead rows for the weekly report: one per company its server really emailed.
+// Companies only found, or still waiting for approval, are not counted.
+const REPORT_STAGE = { Replied: '5002', Interested: '5002', 'Not interested': '5002', 'Meeting booked': '5003', Won: '5003' };
+export function reachedCompanies(d) {
+  const co = new Map(d.companies.map((c) => [c.id, c]));
+  const em = by(d.emails, 'prospect_id'), th = by(d.threads, 'prospect_id');
+  const crm = new Map(d.crm.map((c) => [c.prospect_id, c]));
+  const out = new Map();
+  for (const p of d.prospects) {
+    const emails = em.get(p.id) || [], threads = th.get(p.id) || [];
+    const sentAt = emails.filter((e) => e.status === 'sent').map((e) => ts(e.sent_at)).filter(Boolean);
+    if (!sentAt.length) continue;
+    const info = leadStatus(p, emails, threads);
+    const c = co.get(p.company_id) || {}, k = crm.get(p.id);
+    const id = p.company_id || p.id;
+    const stage = REPORT_STAGE[(k && k.stage) || info.auto] || '5001';
+    const stageAt = stage === '5001' ? Math.min(...sentAt) : (k && k.stage && +k.updated_at) || Math.max(0, ...threads.map((t) => ts(t.updated_at))) || info.lastIn;
+    const r = out.get(id) || { code: 'H01', pipe: 'campaigns', key: 'harvey:' + id, name: c.name || c.domain || p.email || '(no name)', stage: '5001', created: Infinity, last_in: 0, last_out: 0, stage_at: 0, country: '' };
+    r.created = Math.min(r.created, ...sentAt);
+    r.last_out = Math.max(r.last_out, info.lastSent);
+    r.last_in = Math.max(r.last_in, info.lastIn);
+    if (!r.stage_at || stage > r.stage) { r.stage = stage; r.stage_at = stageAt; }
+    out.set(id, r);
+  }
+  return [...out.values()];
+}
+// stale = the server has not sent its data for a day, so its numbers cannot be trusted
+export async function harveyReached(env, now = Date.now()) {
+  await ensureSchema(env);
+  const last = +(await meta(env, 'last_ingest')) || 0;
+  return { stale: now - last > DAY, rows: reachedCompanies(await loadAll(env)) };
+}
+
 function by(list, key) { const m = new Map(); for (const x of list) { const k = x[key]; if (!m.has(k)) m.set(k, []); m.get(k).push(x); } return m; }
 
 async function overview(env) {
