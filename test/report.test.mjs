@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { extractLeads } from '../src/claude-campaigns.js';
-import { lastWeek, isReportTime, rangeLabel, buildReport, reportEmail, runReport, reportApi } from '../src/report.js';
+import { reachedCompanies } from '../src/harvey.js';
+import { lastWeek, isReportTime, rangeLabel, addHarvey, buildReport, reportEmail, runReport, reportApi } from '../src/report.js';
 
 const T = Date.parse;
 // weeks are New York weeks, in winter and across the clock change
@@ -48,15 +49,39 @@ assert.equal(m.subject, 'Sales by Gershon.AI Weekly Report — Dec 21–27, 2026
 assert.ok(m.html.includes('Bolt &lt;b&gt;') && !m.html.includes('Bolt <b>'));
 for (const s of [m.html, m.text]) assert.equal(s.replace(/\([A-Z]+\d+\)/g, '').match(/\b(CC|H)\d{2}\b/), null, 'never a bare campaign code');
 
+// a box added late counts in the week its intro was sent, and never later than its creation
+const intro = (n, c) => extractLeads({ campaigns: { def, boxes: [box('z', 'Late', '5001', '1', { c, n })] } })[0].created;
+assert.equal(lastWeek(intro('H01 — Harvey. ✅ Intro sent 2026-12-21 (seed)', at(28)) + 7 * 86400000).start, '2026-12-21');
+assert.equal(intro('Intro sent 2026-12-24', at(22)), at(22));
+assert.equal(intro('Intro sent soon', at(22)), at(22));
+
+// Harvey (H01): companies its own server emailed, on top of the ones in Streak
+const sent = (prospect_id, d) => ({ prospect_id, status: 'sent', sent_at: `2026-12-${d}T23:17:48` });
+const reached = reachedCompanies({
+  companies: [{ id: 'g', name: 'Gearbrain' }, { id: 's', name: 'Sparkout Tech Solutions' }, { id: 'f', name: 'Found only' }, { id: 'm', name: 'Metro' }],
+  prospects: [{ id: 'g1', company_id: 'g' }, { id: 'g2', company_id: 'g' }, { id: 's1', company_id: 's' }, { id: 'f1', company_id: 'f' }, { id: 'm1', company_id: 'm' }],
+  emails: [sent('g1', 23), sent('g2', 23), sent('s1', 15), sent('m1', 15), { prospect_id: 'f1', status: 'pending_review' }],
+  threads: [{ prospect_id: 'g2', intent: 'interested', status: 'open', stage: '', updated_at: '2026-12-24T10:00:00', messages: [{ sender: 'prospect', timestamp: '2026-12-24T10:00:00' }] }],
+  crm: [{ prospect_id: 'm1', stage: 'Meeting booked', updated_at: at(24) }],
+});
+assert.deepEqual(reached.map((x) => x.name), ['Gearbrain', 'Sparkout Tech Solutions', 'Metro'], 'found but not emailed is not counted');
+const h01 = { code: 'H01', pipe: 'campaigns', stage: '5001', last_in: 0, last_out: 0, stage_at: 0, country: '' };
+const both = addHarvey([{ ...h01, key: 'k1', name: 'Sparkout', created: at(16) }, { ...h01, key: 'k2', name: 'Matys', created: at(21), last_out: at(21) }, ...rows], reached);
+assert.equal(both.filter((x) => x.code === 'H01').length, 4, 'a company in both places is counted once');
+const hr = buildReport({ rows: both, now }), hv = hr.campaigns.find((c) => c.code === 'H01');
+assert.deepEqual([hv.label, hv.new, hv.new_before, hv.emailed, hv.replies, hv.calls], ['Harvey (H01)', 2, 2, 2, 1, 1]);
+assert.ok(reportEmail(hr, 'https://sales.gershon.ai').html.includes('href="https://sales.gershon.ai/#harvey"'), 'no Streak link for a company that has no box');
+
 // Worker side: stored once, sent once, and still stored when no Resend key exists
-function fakeEnv(extra) {
+function fakeEnv(extra = {}) {
   const store = new Map();
   const DB = { prepare: (sql) => { let a = []; const q = {
     bind: (...x) => { a = x; return q; },
-    first: async () => (store.has(a[0]) ? { v: store.get(a[0]) } : null),
-    all: async () => ({ results: [...store.keys()].filter((k) => k.startsWith('report:')).sort().reverse().map((k) => ({ k })) }),
+    first: async () => (sql.includes('harvey_meta') ? extra.ingest && { v: String(extra.ingest) } : store.has(a[0]) ? { v: store.get(a[0]) } : null),
+    all: async () => (sql.includes('harvey_') ? { results: [] } : { results: [...store.keys()].filter((k) => k.startsWith('report:')).sort().reverse().map((k) => ({ k })) }),
     run: async () => { store.set(a[0], a[1]); },
   }; return q; } };
+  DB.batch = async () => [];
   return { store, DB, STREAK_API_KEY: 'x', CAMPAIGNS_PIPELINE_KEY: 'C', APP_URL: 'https://sales.gershon.ai', DIGEST_TO: 't', DIGEST_FROM: 'f', ...extra };
 }
 const streak = async (env, path) => (path.endsWith('/boxes') ? boxes : def);
@@ -64,13 +89,16 @@ const env = fakeEnv();
 await runReport(env, { streak, due: 3, now });
 assert.equal(JSON.parse(env.store.get('report:2026-12-21')).emailed_at, null);
 assert.equal((await reportApi(new URL('https://x/api/report?week=2026-12-21'), env, streak, async () => 0)).email, undefined);
-let sent = [];
+let mails = [];
 env.RESEND_API_KEY = 'k';
-const fetchFn = async (u, o) => { sent.push(JSON.parse(o.body)); return { ok: true }; };
+const fetchFn = async (u, o) => { mails.push(JSON.parse(o.body)); return { ok: true }; };
 await runReport(env, { streak, now, fetchFn });
 await runReport(env, { streak, now, fetchFn });
-assert.equal(sent.length, 1, 'sent once');
-assert.ok(sent[0].subject && sent[0].html && sent[0].text);
+assert.equal(mails.length, 1, 'sent once');
+assert.ok(mails[0].subject && mails[0].html && mails[0].text);
+assert.deepEqual(JSON.parse(env.store.get('report:2026-12-21')).missing.includes("Harvey's server"), true, 'a silent Harvey server is reported');
+const fresh = fakeEnv({ ingest: now - 60000 });
+assert.equal((await runReport(fresh, { streak, now })).missing.includes("Harvey's server"), false);
 const down = fakeEnv();
 await assert.rejects(runReport(down, { streak: async () => { throw new Error('down'); }, now }), /could not be read/);
 assert.equal(down.store.has('report:2026-12-21'), false, 'no report of zeros');

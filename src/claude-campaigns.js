@@ -61,7 +61,7 @@ const DEAL_PROPOSAL = new Set(['5011', '5013', '5005', '5015']);
 const CLIENT_SIGNED = new Set(['5009', '5004', '5002']);
 const RANK = { campaigns: 1, pipeline: 2, clients: 3 };
 
-const norm = (s) => String(s || '').toLowerCase().replace(/\s*\([^)]*\)\s*$/, '').replace(/[^a-z0-9]+/g, ' ').trim();
+export const norm = (s) => String(s || '').toLowerCase().replace(/\s*\([^)]*\)\s*$/, '').replace(/[^a-z0-9]+/g, ' ').trim();
 const fieldName = (def, name) => {
   const f = (def.fields || []).find((x) => String(x.name).trim().toLowerCase() === name);
   const items = (f && ((f.dropdownSettings && f.dropdownSettings.items) || f.dropdownOptions)) || [];
@@ -70,6 +70,10 @@ const fieldName = (def, name) => {
 
 // Some campaigns (CC11, CC12) have no Origin option in Streak: their boxes leave Origin empty and start the notes with the code.
 const codeFromNotes = (notes) => (/^\W*((?:CC|H)\d{2,})\b/i.exec(String(notes || '').replace(/<[^>]*>/g, ' ')) || [])[1] || '';
+
+// A box can be added days after the first email: the notes then hold the real date ("Intro sent 2026-12-21").
+// Noon UTC is the same calendar day in New York.
+const introSent = (notes) => { const m = /\bintro sent (\d{4}-\d{2}-\d{2})\b/i.exec(String(notes || '')); return (m && Date.parse(m[1] + 'T12:00:00Z')) || Infinity; };
 
 // Streak boxes -> flat lead rows (only boxes whose Origin, or notes when Origin is empty, carry a campaign code). Pure; cached by the Worker.
 export function extractLeads(sources) {
@@ -83,7 +87,7 @@ export function extractLeads(sources) {
       if (!CODE_RE.test(origin)) continue;
       out.push({
         code: origin.toUpperCase(), pipe, key: b.boxKey || b.key, name: b.name || '(no name)', stage: String(b.stageKey || ''),
-        created: b.creationTimestamp || 0, last_in: b.lastEmailReceivedTimestamp || 0, last_out: b.lastEmailSentTimestamp || 0, stage_at: b.lastStageChangeTimestamp || 0,
+        created: b.creationTimestamp ? Math.min(b.creationTimestamp, introSent(b.notes)) : 0, last_in: b.lastEmailReceivedTimestamp || 0, last_out: b.lastEmailSentTimestamp || 0, stage_at: b.lastStageChangeTimestamp || 0,
         country: (country.key && country.names[String((b.fields || {})[country.key] || '')]) || '',
       });
     }

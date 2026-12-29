@@ -6,7 +6,7 @@
 <title>Sales by Gershon.AI</title>
 <meta name="theme-color" content="#FE1B04">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23FE1B04'/%3E%3Cpath d='M14 44l12-12 8 8 16-18' fill='none' stroke='%23fff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="/unified-theme.css?v=1.8.0">
+<link rel="stylesheet" href="/unified-theme.css?v=1.8.1">
 <style>
 .hv-kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
 .hv-k{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:12px}
@@ -191,7 +191,7 @@
 </div>
 </div>
 <script>
-const APP_VERSION='v1.8.0';
+const APP_VERSION='v1.8.1';
 const $=s=>document.querySelector(s);
 document.querySelectorAll('.appver').forEach(e=>e.textContent=APP_VERSION);
 const TITLES={overview:'Overview',camps:'Campaigns',camp:'Campaign',report:'Weekly report',harvey:'Harvey (H01)',chat:'Chat',due:'Due follow-ups',drafts:'Drafts',funnel:'Funnel',pipe:'Pipeline',settings:'Settings'};
@@ -406,14 +406,14 @@ async function loadReport(week){
   if(r.live)w.push('This week has no saved Monday report yet, so these are live numbers. Emails and replies can be undercounted when a company was written to again after the week ended.');
   if(r.due!=null)w.push(`${r.due} open deal${r.due===1?' is':'s are'} due for a follow-up.`);
   if(r.quiet.length)w.push('No activity for more than 30 days: '+r.quiet.join(', ')+'.');
-  if(r.missing.length)w.push('Could not read '+r.missing.join(', ')+' in Streak, so these numbers are incomplete.');
+  if(r.missing.length)w.push('Could not read '+r.missing.join(', ')+', so these numbers are incomplete.');
   if(r.linkedin===null)w.push('Could not read campaign.gershon.ai, so the LinkedIn campaigns are missing.');
   $('#rpLiCard').hidden=!r.linkedin;
   if(r.linkedin)$('#rpLi').innerHTML=r.linkedin.campaigns.length?'<tr><th>Campaign</th><th>Invited</th><th>Accepted</th><th>Messages</th><th>Replies</th></tr>'+r.linkedin.campaigns.map(c=>`<tr><td><b>${esc(c.label)}</b></td><td data-l="Invited">${c.invites}</td><td data-l="Accepted">${c.accepted}</td><td data-l="Messages">${c.messages}</td><td data-l="Replies">${c.replies}</td></tr>`).join(''):'<tr></tr><tr><td class="muted">Nothing sent this week.</td></tr>';
   $('#rpNote').textContent=w.join(' ');
   $('#rpKpis').innerHTML=[[T.new,'New companies'],[T.emailed,'Companies emailed'],[T.replies,'Replies'],[T.calls,'Calls booked'],[T.to_check,'Emails back to check']].map(([n,l])=>`<div class="hv-k"><b>${na(n)}</b><span>${l}</span></div>`).join('');
   $('#rpTable').innerHTML='<tr><th>Campaign</th><th>New / target</th><th>Week before</th><th>Emailed</th><th>Replies</th><th>Calls</th><th>Reply rate to date</th></tr>'+r.campaigns.map(c=>`<tr class="lead" style="cursor:pointer" onclick="show('camp-${c.code}')"><td><span class="dot ${c.health}"></span> <b>${esc(c.label)}</b></td><td data-l="New / target"><span><b>${c.new}</b>${c.target?' / '+c.target:''}</span></td><td data-l="Week before">${c.new_before}</td><td data-l="Emailed">${c.emailed}</td><td data-l="Replies">${c.replies}</td><td data-l="Calls">${na(c.calls)}</td><td data-l="Reply rate to date">${c.to_date.reply_rate==null?'—':c.to_date.reply_rate+'%'}</td></tr>`).join('');
-  $('#rpLeads').innerHTML=r.leads.length?'<tr><th>Company</th><th>What happened</th><th>Campaign</th></tr>'+r.leads.map(l=>`<tr><td><a href="${SB}${esc(String(l.key).split(':').pop())}" target="_blank" rel="noopener"><b>${esc(l.name)}</b></a><div class="muted">${esc(l.country||'')}</div></td><td><span class="st ${RK[l.kind][1]}">${RK[l.kind][0]}</span></td><td>${esc(l.campaign)}</td></tr>`).join(''):'<tr></tr><tr><td class="muted">Nobody this week.</td></tr>';
+  $('#rpLeads').innerHTML=r.leads.length?'<tr><th>Company</th><th>What happened</th><th>Campaign</th></tr>'+r.leads.map(l=>`<tr><td><a ${String(l.key).startsWith('harvey:')?'href="#harvey"':`href="${SB}${esc(String(l.key).split(':').pop())}" target="_blank" rel="noopener"`}><b>${esc(l.name)}</b></a><div class="muted">${esc(l.country||'')}</div></td><td><span class="st ${RK[l.kind][1]}">${RK[l.kind][0]}</span></td><td>${esc(l.campaign)}</td></tr>`).join(''):'<tr></tr><tr><td class="muted">Nobody this week.</td></tr>';
 }
 $('#rpWeek').onchange=e=>loadReport(e.target.value);
 
