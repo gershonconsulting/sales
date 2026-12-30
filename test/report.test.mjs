@@ -45,7 +45,7 @@ assert.deepEqual(r.leads.map((l) => l.name + ':' + l.kind), ['Bolt <b>:call', 'C
 assert.equal(buildReport({ rows: rows.map((x) => ({ ...x, stage_at: 0 })), now }).totals.calls, null, 'unknown is not zero');
 
 const m = reportEmail(r, 'https://sales.gershon.ai');
-assert.equal(m.subject, 'Sales by Gershon.AI Weekly Report — Dec 21–27, 2026 · 2 new companies · 1 reply · 1 call booked');
+assert.equal(m.subject, 'Sales by Gershon.AI - Gershon Consulting - Weekly report Dec 21–27, 2026 - 2 new companies · 1 reply · 1 call booked');
 assert.ok(m.html.includes('Bolt &lt;b&gt;') && !m.html.includes('Bolt <b>'));
 for (const s of [m.html, m.text]) assert.equal(s.replace(/\([A-Z]+\d+\)/g, '').match(/\b(CC|H)\d{2}\b/), null, 'never a bare campaign code');
 

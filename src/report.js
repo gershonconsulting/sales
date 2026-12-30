@@ -113,7 +113,7 @@ const MAX_LEADS = 15;
 export function reportEmail(r, appUrl) {
   const T = r.totals;
   const facts = [plural(T.new, 'new company', 'new companies'), plural(T.replies, 'reply', 'replies'), ...(T.calls == null ? [] : [plural(T.calls, 'call') + ' booked'])];
-  const subject = `Sales by Gershon.AI Weekly Report — ${r.range} · ${facts.join(' · ')}`;
+  const subject = `Sales by Gershon.AI - Gershon Consulting - Weekly report ${r.range} - ${facts.join(' · ')}`;
   const link = `${appUrl}/#report`;
   const headline = `${plural(T.new, 'new company', 'new companies')} added against a target of ${T.target} (${T.new_before} the week before). ${plural(T.replies, 'reply', 'replies')}${T.calls == null ? '' : `, ${plural(T.calls, 'call')} booked`}.`;
   const notes = [];
