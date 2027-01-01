@@ -4,6 +4,7 @@ Last updated: 2026-12-28 · v1.8.1
 Deploy: push to `main` → Cloudflare Workers Builds (Worker `sales-gershon`). Details: HANDOFF.txt.
 
 ## Done ✅
+- v1.9.0 ✅ 2027-01-01 (Olivier: Campaign's dashboard display is "the norm for ALL dashboard of ALL our platform dashboards and summaries"): raised tiles, numbers that count up, dials next to percentages, bars that grow. Shared file ga-dash.js, copied unchanged from gershonconsulting/campaign docs/dashboard-standard. Display only, no figure changes. ❌ Not yet seen on the live site with real data.
 - ✅ Chat, due follow-ups, drafts, Streak sync, Monday digest
 - ✅ Funnel page (Radar → Botdog → Streak → GC Clients)
 - ✅ Harvey H01 campaign page
