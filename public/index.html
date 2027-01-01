@@ -6,8 +6,8 @@
 <title>Sales by Gershon.AI</title>
 <meta name="theme-color" content="#FE1B04">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23FE1B04'/%3E%3Cpath d='M14 44l12-12 8 8 16-18' fill='none' stroke='%23fff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="/unified-theme.css?v=1.9.0">
-<script src="/ga-dash.js?v=1.9.0" data-tile=".hv-k" data-value="b" data-rise=".bars>div"></script>
+<link rel="stylesheet" href="/unified-theme.css?v=1.9.1">
+<script src="/ga-dash.js?v=1.9.1" data-tile=".hv-k,.vcard" data-value="b" data-grow="#ovJourney .jrow>div>div,#ovStack .stack>div" data-rise=".bars>div"></script>
 <style>
 .hv-kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
 .hv-k{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:12px}
@@ -192,7 +192,7 @@
 </div>
 </div>
 <script>
-const APP_VERSION='v1.9.0';
+const APP_VERSION='v1.9.1';
 const $=s=>document.querySelector(s);
 document.querySelectorAll('.appver').forEach(e=>e.textContent=APP_VERSION);
 const TITLES={overview:'Overview',camps:'Campaigns',camp:'Campaign',report:'Weekly report',harvey:'Harvey (H01)',chat:'Chat',due:'Due follow-ups',drafts:'Drafts',funnel:'Funnel',pipe:'Pipeline',settings:'Settings'};
@@ -288,7 +288,7 @@ async function loadOverview(refresh){
   $('#ovLi').innerHTML='<tr><th>Campaign</th><th>Invited</th><th>Accepted</th><th>Messages</th><th>Replies</th><th>Waiting</th></tr>'+LI.map(r=>`<tr><td><span class="dot ${r.health}"${r.health==='none'?' style="background:#d1d5db"':''}></span> <b>${esc(r.label)}</b> <span class="st ${r.health}">${esc(LS(r))}</span></td><td data-l="Invited">${fmt(r.invites)}</td><td data-l="Accepted"><span>${fmt(r.accepted)}${r.invites?` <span class="muted">${Math.round(100*r.accepted/r.invites)}%</span>`:''}</span></td><td data-l="Messages">${fmt(r.messages)}</td><td data-l="Replies"><b>${fmt(r.replies)}</b></td><td data-l="Waiting">${r.waiting?fmt(r.waiting):'0'}</td></tr>`).join('');
   $('#ovHead').innerHTML=`${nAll} campaigns · <span class="dot green"></span> ${all('green')} · <span class="dot orange"></span> ${all('orange')} · <span class="dot red"></span> ${all('red')}`;
   // 1. Verdict: four traffic-light cards that say in words how things are going
-  const V=(col,title,big,sub)=>`<div class="vcard ${col}"><div class="vt">${esc(title)}</div><b>${big}</b><div class="vs">${sub}</div></div>`;
+  const V=(col,title,big,sub)=>`<div class="vcard ${col}" data-ga-tone="${{green:'good',orange:'near',red:'bad'}[col]}"><div class="vt">${esc(title)}</div><b>${big}</b><div class="vs">${sub}</div></div>`;
   const lp=k.target_7d?Math.round(100*k.new_leads_7d/k.target_7d):0;
   const leadC=k.new_leads_7d>=k.target_7d?'green':k.new_leads_7d>=k.target_7d/2?'orange':'red';
   const rr=k.response_rate,rrC=rr==null?'red':rr>=5?'green':rr>=1?'orange':'red';
